@@ -1,0 +1,87 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (este repo)
+        uses: actions/checkout@v4
+
+      - name: Checkout (extensión upstream)
+        uses: actions/checkout@v4
+        with:
+          repository: Shirtep/WA-audio-stickers
+          path: upstream
+
+      - name: Copiar scripts de la extensión
+        run: |
+          set -euo pipefail
+          for f in logger convert wa ui main; do
+            test -f "upstream/extension/src/$f.js" || { echo "::error::Falta extension/src/$f.js en upstream"; exit 1; }
+            # Los scripts ya van dentro del proyecto (ui.js incluye la pestaña TikTok): no se sobrescriben.
+            if [ -f "android/app/src/main/assets/$f.js" ]; then echo "Se conserva assets/$f.js del proyecto"; else cp "upstream/extension/src/$f.js" android/app/src/main/assets/; fi
+          done
+          echo "Upstream commit: $(git -C upstream rev-parse HEAD)"
+          ls -l android/app/src/main/assets
+          echo "::group::bridge.js upstream (solo referencia del protocolo; no se usa)"
+          head -n 150 upstream/extension/src/bridge.js || true
+          echo "::endgroup::"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Preparar firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/stickers.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/stickers.jks" >> "$GITHUB_ENV"
+            echo "Firmando con la keystore fija"
+          else
+            echo "::warning::Sin secreto KEYSTORE_BASE64: se firma con una clave debug efímera y las actualizaciones NO se instalarán encima."
+          fi
+
+      - name: Compilar
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: ${{ github.ref_type == 'tag' && github.ref_name || format('1.0.{0}', github.run_number) }}
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Renombrar APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk stickers-con-sonido.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stickers-con-sonido
+          path: stickers-con-sonido.apk
+          if-no-files-found: error
+
+      - name: Publicar release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" stickers-con-sonido.apk --title "$TAG" \
+            --notes "APK no oficial. Ejecuta la extensión Shirtep/WA-audio-stickers (PolyForm Noncommercial) dentro de un WebView." \
+          || gh release upload "$TAG" stickers-con-sonido.apk --clobber

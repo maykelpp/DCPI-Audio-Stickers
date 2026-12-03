@@ -1,0 +1,90 @@
+INFORME DE PRUEBAS · estilo ANIME + aviso del servidor
+Node v22.23.5 · Chromium (Playwright)
+
+== 1) Servidor (unitarias + integración) y catálogo anime (node --test) ==
+# tests 61
+# pass 61
+# fail 0
+
+== 2) Interfaz DCPI SERVER · fondo original ==
+TODO OK (32 comprobaciones de interfaz)
+
+== 3) Interfaz DCPI SERVER · con fondo anime activo ==
+TODO OK (32 comprobaciones de interfaz)
+
+== 4) Estilo anime y aviso del servidor (Chromium) ==
+  ✔ Por defecto se mantiene el fondo ORIGINAL (sin capas activas)  → {"ovOn":false,"ops":[0,0]}
+  ✔ Ajustes tiene «Personalización Anime» y «Estado del servidor»  → 💾 Guardado automático | 📊 Estadísticas | 🧹 Limpieza del archivo | 📦 Copia de ajustes | 🩺 Diagnóstico del puente | ⚙️ Atajos | 🛰 Conexión | 🛠 Mantenimiento | ⬆ Versiones | 💙 Encabezado | ✍️ Textos | 🎨 Tono de azul | 💧 Marca de agua | 🌸 Personalización Anime | 📡 Estado del servidor
+  ✔ La app «⚙️ Ajustes» aparece en el inicio del teléfono ElizaWA
+  ✔ Sin usar anime el panel NO cambia: sin clases ni transiciones nuevas  → {"fade":false,"tr":"all","anime":[]}
+  ✔ Fondo «fem-atardecer»: aplicado con capa, cristal y panel translúcido  → alfa panel=0.27 acento=#ff9ec4
+  ✔ Fondo «fem-sakura»: aplicado con capa, cristal y panel translúcido  → alfa panel=0.27 acento=#ffa6d9
+  ✔ Fondo «mas-ciudad»: aplicado con capa, cristal y panel translúcido  → alfa panel=0.27 acento=#74c7ff
+  ✔ Fondo «mas-meteoros»: aplicado con capa, cristal y panel translúcido  → alfa panel=0.27 acento=#86e0ff
+  ✔ Fondo «var-lago»: aplicado con capa, cristal y panel translúcido  → alfa panel=0.27 acento=#a5bcff
+  ✔ Fondo «var-neon»: aplicado con capa, cristal y panel translúcido  → alfa panel=0.27 acento=#ff6fd8
+  ✔ Fondo «var-torii»: aplicado con capa, cristal y panel translúcido  → alfa panel=0.27 acento=#ffb978
+  ✔ Barra de pestañas fija: fondo propio (≥ 60 %) para que no se transparente el contenido que pasa por debajo  → alfa 0.74
+  ✔ Transición suave: a mitad del cambio AMBAS capas están a medio fundir (sin saltos)  → opacidades 0.35 / 0.65
+  ✔ …y al terminar solo una capa queda visible  → 0 / 1
+  ✔ Duración del fundido 0,7 s  → 0.7s
+  ✔ Dos cambios rápidos seguidos: gana el último y queda una sola capa visible  → fem-atardecer 1/0
+  ✔ Intensidad 60 %: la capa se transparenta (WhatsApp se asoma)  → 0.6 / 0
+  ✔ Cristal desactivado: sin desenfoque y tarjetas más opacas (modo ahorro)  → {"b":"none","a":0.88}
+  ✔ «Volver al fondo original» restaura el aspecto de siempre  → {"ovOn":false,"ops":[0,0],"bg":"rgb(6, 19, 38)"}
+  ✔ Sin errores de JavaScript
+  ✔ Al abrir la app el fondo guardado ya está aplicado (pestaña Video)  → {"ops":[0,0.9]}
+  ✔ Fondo anime visible en la pestaña «Imagen + audio»
+  ✔ Fondo anime visible en la pestaña «TikTok»
+  ✔ Fondo anime visible en la pestaña «ElizaWA»
+  ✔ Ajustes anime inválidos se ignoran sin romper ({"anime":{"fondo":"<script>","intensid…)
+  ✔ Ajustes anime inválidos se ignoran sin romper ({"anime":"texto"}…)
+  ✔ Ajustes anime inválidos se ignoran sin romper ({"anime":{"fondo":"no-existe"}}…)
+  ✔ Pantalla 360×640: el fondo cubre todo (cover) y el panel no desborda  → {"w":360,"h":640,"vw":360,"vh":640,"size":"cover, cover","pw":360,"over":false}
+  ✔ Pantalla 412×915: el fondo cubre todo (cover) y el panel no desborda  → {"w":412,"h":915,"vw":412,"vh":915,"size":"cover, cover","pw":412,"over":false}
+  ✔ Pantalla 768×1024: el fondo cubre todo (cover) y el panel no desborda  → {"w":768,"h":1024,"vw":768,"vh":1024,"size":"cover, cover","pw":700,"over":false}
+  ✔ Pantalla 1280×800: el fondo cubre todo (cover) y el panel no desborda  → {"w":1280,"h":800,"vw":1280,"vh":800,"size":"cover, cover","pw":700,"over":false}
+  ✔ Pantalla 1920×1080: el fondo cubre todo (cover) y el panel no desborda  → {"w":1920,"h":1080,"vw":1920,"vh":1080,"size":"cover, cover","pw":700,"over":false}
+  ✔ WhatsApp Web no se modifica (mismos elementos y estilos en la página)  → __waas_fab,app,waas-root
+  ✔ Solo se guardan claves propias (waas-*) en el almacenamiento  → __waas_log_v1,waas-eliza,waas-pestana
+  ✔ Con el fondo anime el botón 🔊 sigue visible y pulsable por encima  → {"vis":true,"top":true}
+  ✔ Cabecera, pestañas y barra de estado siguen visibles  → {"close":true,"tabs":true,"bar":true}
+  ✔ Al cerrar el panel desaparece todo el fondo anime y WhatsApp queda libre  → none
+  ✔ Legibilidad (con cristal): contraste mínimo ≥ 4,5:1 en 77 mediciones  → peor caso 5.59:1 en fem-sakura/ajustes/muted
+  ✔ Legibilidad (sin cristal): contraste mínimo ≥ 4,5:1 en 77 mediciones  → peor caso 7.84:1 en var-neon/ajustes/titulo
+    contraste mínimo por fondo: fem-atardecer=8.4 · fem-sakura=5.6 · mas-ciudad=7.5 · mas-meteoros=8.6 · var-lago=6.3 · var-neon=7.8 · var-torii=8.0
+  ✔ Comunicado: el servidor continúa funcionando por ahora
+  ✔ Comunicado: faltan aproximadamente siete meses
+  ✔ Comunicado: última versión con soporte del servidor
+  ✔ Comunicado: seguirá disponible con funciones locales
+  ✔ Comunicado: funciones del servidor podrían dejar de estar disponibles
+  ✔ Comunicado: la fecha definitiva se comunicará oficialmente
+  ✔ Comunicado: NO dice que el servidor ya fue cancelado
+  ✔ Comunicado: NO inventa ninguna fecha (años, meses con día, dd/mm)
+  ✔ La sección se llama «Estado del servidor» y muestra el estado actual (conectado)
+  ✔ Estado actual refleja «sin conexión» y el comunicado sigue sin dar nada por cancelado
+  ✔ Estado actual refleja «HTTP 503» y el comunicado sigue sin dar nada por cancelado
+  ✔ El servidor y sus conexiones siguen intactos (3 endpoints + URL fija + cliente)
+  ✔ Arte ligero: 7 fondos, cada SVG ≤ 25 KB y ≤ 150 KB en total  → 124 KB total, mayor 22.7 KB
+  ✔ Arte seguro y barato de pintar: sin filtros SVG, imágenes, scripts, estilos ni referencias externas
+  ✔ Cambiar de fondo decodifica y pinta en < 300 ms (Chromium sin GPU) con solo 2 capas en el DOM  → máx 124 ms · medios 28 ms
+  
+  TODO OK (54 comprobaciones)
+
+== 5) Regresión ElizaWA (45 comprobaciones: estados, archivo, tools, estilo, galería, sticker rápido…) ==
+  fondo original:
+    ERRORES JS: ninguno
+    TODO OK (45 comprobaciones)
+  fondo anime activo:
+    ERRORES JS: ninguno
+    TODO OK (45 comprobaciones)
+
+== 6) Botón 🔊 ==
+  ANTES DEL TOQUE: {"fab":true,"root":true,"shadow":true,"overlay":true,"overlayDisplay":"none","togglePanel":"function","openPanel":"function","tabs":["Video","Imagen + audio","Video o GIF + audio","TikTok","ElizaWA"]}
+  TOQUE 1 (abrir): VISIBLE 412x915
+  Tras cerrar con ×: oculto(display=none)
+  TOQUE 2 (reabrir): VISIBLE 412x915
+  ERRORES: ninguno
+
+NOTAS: Kotlin solo cambió 1 línea (anime.js en la lista de scripts de MainActivity.kt); NO se compiló (no hay Gradle/Kotlin/SDK en el entorno).
+NOTAS: medido en Chromium de escritorio sin GPU; no probado en un teléfono real ni dentro de WhatsApp Web real (su política CSP podría limitar data: en fondos).

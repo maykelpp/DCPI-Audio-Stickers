@@ -1,0 +1,11 @@
+DCPI Audio Stickers — paquete de transferencia
+
+Este paquete conserva el código fuente entregado en WA_AUDIO_STICKERS_ELIZAWA_MENU_FIX_04_SOURCE.zip y añade la APK funcional indicada por el usuario como referencia.
+
+Problema abierto: el FAB verde 🔊 aparece, pero no abre el panel completo.
+Fix 04 fue probado y no resolvió el problema.
+No hay causa raíz confirmada todavía.
+
+La APK de referencia está en referencia/DCPI-Stickers-TikTok.apk.
+La copia de seguridad de UI está en respaldo-ui/ui.js.original.
+Leer INSTRUCCIONES_CLAUDE.md antes de cambiar archivos.

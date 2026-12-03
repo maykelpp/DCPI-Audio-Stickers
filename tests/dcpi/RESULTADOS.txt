@@ -1,0 +1,101 @@
+INFORME DE PRUEBAS · integración DCPI SERVER en ElizaWA
+Fecha: 2026-11-29 · Node v22.23.5
+
+== 1) node --test: unitarias + integración (servidor HTTP local real) ==
+  ✔ conexión: servidor sano → Conectado, sin bloqueo, versiones leídas
+  ✔ conexión: tiempo de espera agotado → Sin conexión (no mantenimiento)
+  ✔ conexión: servidor apagado (conexión rechazada) → Sin conexión
+  ✔ conexión: respuestas 503 / 500 / 404 / 429 → Servidor con problemas, NUNCA mantenimiento
+  ✔ conexión: JSON roto, vacío o HTML → Servidor con problemas
+  ✔ conexión: redirección rechazada (no se sigue a otro host)
+  ✔ conexión: respuesta enorme → rechazada por tamaño
+  ✔ conexión: datos incompletos / maintenance no booleano → error visible, sin bloquear
+  ✔ conexión: estado válido pero sin versiones → conectado, 'unknown' y problemas listados
+  ✔ conexión: /api/health caído pero /api/status bien → sigue Conectado (con nota)
+  ✔ mantenimiento: activado → pantalla con el mensaje EXACTO del servidor
+  ✔ mantenimiento: desactivado → uso normal; luego se activa y se desactiva en la siguiente sincronización
+  ✔ mantenimiento: error de conexión ≠ mantenimiento, aunque el servidor tenga mensaje
+  ✔ caché: tras 'reiniciar la app' sin conexión se conserva el último estado válido
+  ✔ caché: mantenimiento cacheado + sin conexión → se mantiene, marcado como 'último estado conocido'
+  ✔ caché: un fallo posterior NO sobrescribe el último estado válido
+  ✔ caché: corrupta, de otra versión o con fecha futura se ignora sin romper
+  ✔ versiones: actualización disponible (informa, no bloquea)
+  ✔ versiones: al día
+  ✔ versiones: por debajo de la mínima → pantalla de actualización (producción) / solo aviso (depuración)
+  ✔ versiones: /api/version manda sobre /api/status; si falla, se usa el de status
+  ✔ versiones: versión instalada ilegible → no se alarma ('unknown')
+  ✔ periodicidad: sincroniza al iniciar y vuelve a hacerlo cada 12 h
+  ✔ reintentos: tras un fallo se reintenta con espera creciente y se vuelve a 12 h al recuperarse
+  ✔ periodicidad: un fallo sostenido nunca espera más de 6 h entre reintentos
+  ✔ sincronización manual: antirrebote de 15 s y una sola en vuelo
+  ✔ sin puente nativo: no rompe, queda 'Sin conexión' sin bloquear nada
+  ✔ el puente nativo que no responde no cuelga la sincronización (tope en JS)
+  ✔ seguridad: resultados nativos con id desconocido o repetido se ignoran
+  ✔ seguridad: solo se piden los 3 endpoints públicos
+  ✔ seguridad (estático): ni la APK ni el cliente contienen credenciales administrativas
+  ✔ seguridad (estático): Kotlin usa URL HTTPS fija y lista blanca de endpoints
+  ✔ versiones: formatos aceptados y rechazados
+  ✔ versiones: comparación numérica (no alfabética) y prefijo v
+  ✔ estado: respuesta completa válida
+  ✔ estado: 'maintenance' debe ser booleano (no se aceptan 'true', 1, null ni ausente)
+  ✔ estado: datos incompletos siguen siendo utilizables pero se señalan
+  ✔ estado: campos corruptos se descartan sin romper
+  ✔ estado: raíz que no es objeto
+  ✔ estado: el mensaje se conserva EXACTAMENTE (espacios, saltos, HTML, unicode)
+  ✔ versión: se leen solo latestVersion/minSupportedVersion
+  ✔ transporte: errores de red = sin conexión; el resto = servidor con problemas
+  ✔ transporte: códigos HTTP
+  ✔ cuerpo: JSON inválido y vacío
+  ✔ actualización: instalada vs última vs mínima
+  ✔ decisión: mantenimiento activo muestra exactamente el mensaje del servidor
+  ✔ decisión: sin mensaje del servidor se usa un texto genérico y se marca
+  ✔ decisión: mantenimiento desactivado no bloquea
+  ✔ decisión: sin datos (nunca hubo respuesta válida) no bloquea
+  ✔ decisión: mantenimiento cacheado sin conexión se mantiene pero se marca como caché
+  ✔ decisión: mantenimiento cacheado caduca a las 24 h
+  ✔ decisión: mantenimiento tiene prioridad sobre actualización obligatoria
+  ✔ decisión: actualización obligatoria bloquea solo en compilaciones de producción
+  ✔ decisión: /api/version tiene prioridad sobre /api/status para las versiones
+  ✔ humanAge
+# tests 55
+# pass 55
+# fail 0
+
+== 2) Interfaz en Chromium (dcpi.js + ui.js reales, puente DcpiServer simulado) ==
+  ✔ Normal: barra «Conectado» con punto verde y versión nueva  → DCPI Server · Conectado⬆ v3.0
+  ✔ Normal: aviso inline de versión nueva (sin ventana emergente) y panel usable  → ⬆ Hay una versión nueva: v3.0 (tienes 1.2).Detalles×
+  ✔ Normal: se consultaron exactamente los 3 endpoints públicos
+  ✔ Inicio ElizaWA: icono «Servidor» y chip de estado  → Estados,Archivo,ElizaWA Tools,Servidor,Estilo | DCPI Server · Conectado · ⬆ v3.0
+  ✔ App Servidor: conexión, mantenimiento, versiones y detalle técnico
+  ✔ Botón «Sincronizar ahora»: antirrebote (no repite en <15 s)
+  ✔ Normal: sin errores de JavaScript
+  ✔ Mantenimiento: pantalla de mantenimiento visible  → Mantenimiento
+  ✔ Mantenimiento: muestra EXACTAMENTE el mensaje del servidor (saltos, HTML, comillas, emoji)  → "Estamos actualizando.\n\n  Vuelve a las 18:00 🚧 <b>gracias</b> & \"hasta luego\""
+  ✔ Mantenimiento: oculta el resto de pestañas y usa el tema azul  → rgb(6, 19, 38)
+  ✔ Mantenimiento: la barra sigue visible y marca 🛠  → DCPI Server · Conectado · 🛠 mantenimiento⬆ v3.0
+  ✔ Mantenimiento: la pantalla no muestra «null», «undefined» ni «NaN»
+  ✔ Mantenimiento: el título está centrado de verdad (posición medida, no solo el estilo)  → desviación 0 px
+  ✔ Mantenimiento: el HTML del mensaje NO se interpreta (sin inyección)
+  ✔ Reintentar demasiado pronto: lo dice en lugar de ignorarlo
+  ✔ Reintentar: si el servidor desactiva el mantenimiento, vuelve el uso normal  → {"gate":false,"tabs":true}
+  ✔ Error «HTTP 503»: se informa, NO se confunde con mantenimiento y el panel sigue usable  → DCPI Server · Servidor con problemas1.2
+  ✔ Error «sin conexión»: se informa, NO se confunde con mantenimiento y el panel sigue usable  → DCPI Server · Sin conexión1.2
+  ✔ Error «tiempo agotado»: se informa, NO se confunde con mantenimiento y el panel sigue usable  → DCPI Server · Sin conexión1.2
+  ✔ Error «JSON roto»: se informa, NO se confunde con mantenimiento y el panel sigue usable  → DCPI Server · Servidor con problemas1.2
+  ✔ Caché: sin conexión conserva el mantenimiento y muestra el mensaje guardado  → Sin conexión (sin conexión con el servidor) · último estado conocido: hace 2 h
+  ✔ Mantenimiento en caché: la pantalla no muestra «null» ni «undefined»
+  ✔ Caché: un mantenimiento sin confirmar en 30 h ya no bloquea (caduca a las 24 h)
+  ✔ Versión por debajo de la mínima (producción): pantalla «Actualización necesaria»  → Esta versión de ElizaWA (1.2) ya no es compatible. Versión mínima: v3.0 · última publicada: v3.0.
+  ✔ Actualización obligatoria: la pantalla no muestra «null» ni «undefined»
+  ✔ «Ver versiones» usa el puente nativo (URL verificada en Kotlin, no en JS)
+  ✔ Versión por debajo de la mínima (depuración): aviso rojo, NO bloquea  → ⛔ Esta versión (1.2) está por debajo de la mínima admitida (v3.0). Modo depuración: no se bloquea.Detalles
+  ✔ Versión al día: sin aviso
+  ✔ Versión instalada no comparable: no alarma ni bloquea
+  ✔ Aviso de versión: se puede ocultar y no vuelve a molestar
+  ✔ Arranque no bloqueante: el panel abre y se usa mientras el servidor aún no respondió  → DCPI Server · Comprobando…1.2
+  ✔ Sin puente nativo (APK antigua): lo indica y no rompe nada  → DCPI Server · Sin puente nativo 
+  
+  TODO OK (32 comprobaciones de interfaz)
+
+NOTA: el transporte nativo de las pruebas reproduce el contrato de DcpiServerBridge.kt; el código Kotlin NO se compiló ni se ejecutó (no hay Gradle/Kotlin/SDK en el entorno).
+NOTA: no se pudo consultar el servidor real (sin red en el entorno): la forma de /api/* se asumió solo con los 4 campos documentados.

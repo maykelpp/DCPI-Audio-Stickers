@@ -1,67 +1,135 @@
-# DCPI Audio Stickers
+# Stickers con sonido para Android (no oficial)
 
-Aplicación Android local para preparar proyectos multimedia y estudiar la compatibilidad de stickers con audio.
+APK que abre **WhatsApp Web** en un WebView y ejecuta en él la extensión
+[Shirtep/WA-audio-stickers](https://github.com/Shirtep/WA-audio-stickers) para crear stickers con sonido.
 
-## Estado actual — Fase 7: candidato beta (0.7.0-beta1)
+> Proyecto **no oficial**, sin relación con WhatsApp/Meta. Usa funciones internas de WhatsApp Web que pueden cambiar.
+> Los scripts de la extensión (`android/app/src/main/assets/`) van incluidos, con la pestaña TikTok añadida en `ui.js`
+> (licencia PolyForm Noncommercial: solo uso no comercial; ver `THIRD_PARTY/`).
 
-- Interfaz HTML empaquetada en Android WebView.
-- Puente JavaScript/Kotlin y selector de archivos Android.
-- Importación de imagen, vídeo y audio.
-- Biblioteca local persistente mediante IndexedDB: conserva metadatos y blobs multimedia en el almacenamiento del WebView.
-- Recuperación de proyectos al volver a abrir la aplicación, con aviso si falta algún blob multimedia.
-- Guardado atómico de metadatos y archivos; los cambios frecuentes del editor guardan solo metadatos para evitar reescribir archivos grandes continuamente.
-- Registro de referencias nativas independientes por proyecto para audio y vídeo, incluso cuando un proyecto contiene ambos.
-- Guardado automático de recortes, volumen de previsualización y metadatos de exportación.
-- Eliminación de proyectos y sus medios almacenados.
-- Persistencia de los permisos URI de los archivos seleccionados para que el motor nativo pueda volver a acceder al origen después de reiniciar la app.
-- Extracción de la pista de audio desde archivos de audio o vídeo.
-- Recorte y exportación M4A con Media3 Transformer, recodificación AAC, volumen aplicado al archivo y perfiles de calidad solicitados (96, 160 y 256 kbps; el codificador puede ajustar la tasa final).
-- Exportación MP4 desde un vídeo importado, con recorte, vídeo H.264 y audio AAC cuando el origen contiene audio; el volumen se aplica a esa pista.
-- Guardado de resultados en Descargas/DCPI Audio Stickers.
-- Compartir archivos M4A y MP4 mediante el menú nativo de Android.
-- Biblioteca con búsqueda por nombre, archivo y formato; filtros de proyectos y exportaciones.
-- La forma de onda no inventa datos: aparece vacía hasta analizar el audio real.
-- Filtros de biblioteca corregidos y estado del motor actualizado para M4A/MP4.
-- CI comprueba la sintaxis JavaScript del WebView antes de compilar el APK.
-- Se retiró WebM del selector porque todavía no existe un motor de exportación para ese formato.
-- La pantalla de exportación explica las diferencias entre M4A y MP4 y qué controla la calidad AAC.
-- Exportación MP4 conectada desde la interfaz al puente Android; el selector de calidad modifica el bitrate de audio AAC, no la calidad de vídeo.
-- Forma de onda analizada en WebAudio para archivos compatibles.
-- Manejo más seguro cuando el códec no declara tamaño máximo de entrada.
+## Instalación
 
+1. Descarga `stickers-con-sonido.apk` desde **Releases** (tags `v*`) o desde **Actions → último build → Artifacts**.
+2. Ábrelo en el teléfono y permite instalar apps de origen desconocido.
+3. Abre **Stickers con sonido** → en WhatsApp Web elige **Vincular con el número de teléfono** e introduce el código en tu WhatsApp (*Dispositivos vinculados*).
 
-## Fase 8 — subtítulos flotantes (0.8.0-alpha1)
+## Uso
 
-- Capa de subtítulos independiente sobre la vista previa del sticker.
-- Posición horizontal y vertical ajustable mediante arrastre táctil.
-- Controles de texto, tamaño, color, animación de entrada y visibilidad.
-- Ventana temporal de inicio y fin para mostrar el subtítulo durante la reproducción.
-- Preferencias de subtítulos guardadas junto a los metadatos del proyecto en IndexedDB.
-- Esta fase implementa un bloque de texto sincronizado por intervalo; todavía no incluye transcripción automática ni karaoke palabra por palabra.
-- La capa es parte del editor DCPI y no se exporta aún como sticker sonoro nativo de WhatsApp.
+1. Entra al chat donde quieres enviar el sticker.
+2. Espera unos segundos a que cargue y pulsa el botón verde neón 🔊.
+3. Sigue los pasos del panel (video → tramo → formato → crear y enviar).
 
-## Límites conocidos
+## Compilar y firmar
 
-- El M4A exportado es un archivo de audio, no un sticker sonoro de WhatsApp.
-- WebM todavía no está implementado.
-- MP4 usa el audio integrado en el vídeo; todavía no mezcla una pista de audio independiente importada en el proyecto.
-- El procesamiento AAC depende de los decodificadores y codificadores disponibles en Android y debe probarse con distintos formatos.
-- La persistencia de IndexedDB requiere validación final en dispositivo con archivos grandes y después de cerrar/abrir la app; el build de CI no sustituye esa prueba.
-- Compatibilidad de códecs, calidad, ganancia, recortes, sincronización, duración y uso de memoria debe probarse en dispositivo con distintos formatos y fabricantes.
-- No se afirma compatibilidad con el sistema de stickers sonoros de WhatsApp hasta disponer de un formato documentado y una prueba real.
+Secretos del repo (*Settings → Secrets and variables → Actions*): `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 
-## Compilar
-
-Requiere JDK 17, Android SDK 35 y Gradle 8.9.
-
-```bash
-gradle assembleDebug --no-daemon
+```sh
+keytool -genkeypair -v -keystore stickers.jks -alias stickers -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 stickers.jks | gh secret set KEYSTORE_BASE64
+gh secret set KEYSTORE_PASSWORD   # la contraseña elegida
+gh secret set KEY_ALIAS           # stickers
+gh secret set KEY_PASSWORD        # la misma contraseña (PKCS12)
 ```
 
-APK: `app/build/outputs/apk/debug/app-debug.apk`
+Guarda `stickers.jks` en un lugar seguro: sin ella no podrás actualizar encima. No la subas al repo.
+Lanzar un build: *Actions → Build APK → Run workflow*, o `git tag v1.0 && git push --tags` para publicar release.
 
-## Firma
+## Pestaña TikTok (TikWM)
 
-No se ha creado ni sustituido ninguna clave de firma. Para actualizar una instalación existente se necesita exactamente el keystore original y su configuración segura. El repositorio no contiene un keystore versionado; el build de prueba de GitHub Actions genera un APK debug.
+Cuarta pestaña del panel: pega un enlace de TikTok (`tiktok.com`, `vm.tiktok.com`, `vt.tiktok.com`…) y pulsa **Analizar** (o **Pegar**, que lo analiza solo).
 
-La integración de stickers sonoros en WhatsApp no se considera disponible hasta verificarla en la aplicación real.
+1. Kotlin (`TikTokBridge.kt`) consulta `https://www.tikwm.com/api/` por HTTPS y obtiene vídeo (HD si existe), audio y portada.
+2. Descarga los archivos al almacenamiento **local** de la app y, si lo dejas marcado, copia vídeo y audio a `Descargas/DCPI`.
+3. Se muestra la vista previa y puedes **enviar el vídeo al editor** (pestaña Video) o **vídeo + audio** a «Video o GIF + audio».
+
+TikWM solo se usa para resolver el enlace y bajar los archivos; la conversión y el envío a WhatsApp siguen siendo 100 % locales. No hay servidores propios.
+Límite gratuito de TikWM: 1 petición por segundo (la app reintenta sola). El archivo se pasa al editor por el puente JavaScript de Android, sin red.
+
+## Compilar en Termux
+
+```sh
+pkg install openjdk-17 gradle aapt2
+./build-termux.sh      # genera stickers-con-sonido.apk en la raíz del proyecto
+```
+
+## ElizaWA · archivo de estados
+
+ElizaWA se integra como una pestaña adicional dentro de la misma aplicación. No sustituye el editor de stickers ni la pestaña TikTok.
+
+1. Abre el panel de la aplicación y entra en **ElizaWA**.
+2. Pulsa **Vincular carpeta .Statuses** y, en el selector oficial de Android, navega hasta la carpeta de estados de WhatsApp que el sistema te permita seleccionar.
+3. Pulsa **Actualizar estados**. Se muestran únicamente imágenes y vídeos visibles en la carpeta autorizada.
+4. Pulsa **Guardar en ElizaWA** en cada elemento que quieras conservar. Después puedes consultar el archivo desde **Ver archivo guardado**.
+
+**Privacidad y límites:** el acceso usa Storage Access Framework (SAF) y requiere que el usuario seleccione la carpeta. No intenta saltarse permisos, no accede a estados privados ni recupera estados que WhatsApp ya haya eliminado. Los archivos se copian al almacenamiento privado de la aplicación; permanecen allí mientras la app no se desinstale y no se borren sus datos. Esta primera versión no sincroniza ni sube archivos a servidores.
+
+## ElizaWA (pestaña azul · «teléfono» dentro de la app)
+
+ElizaWA es una pantalla de inicio con **aplicaciones** (cada módulo es un icono; se abre a pantalla completa y se vuelve con «← Inicio»). Incluye un widget con los estados nuevos sin guardar y el tema azul (4 tonos).
+
+| App | Qué hace |
+|---|---|
+| 📥 **Estados** | Filtros (todos/imágenes/vídeos/hoy/sin guardar), buscador, orden, selección múltiple, «guardar todos los nuevos», vista tarjetas o rejilla, **vista previa reproducible en la tarjeta**, visor, ⚡ sticker rápido, conversión a sticker y 🖼 guardar en galería. |
+| 🗂 **Archivo** | Copias guardadas con vista previa reproducible, favoritos ⭐, búsqueda, borrado (uno o varios, con confirmación), enviar al editor y 🖼 galería. |
+| 🧰 **ElizaWA Tools** | Guardado automático, estadísticas, limpieza de archivo antiguo, copia/restauración de ajustes, diagnóstico del puente nativo y atajos. |
+| 🎨 **Estilo** | Emoji o foto del encabezado, nombre, dedicatoria (con frases rápidas), contador de días juntos, tono de azul y marca de agua (texto, esquina, color, tamaño, opacidad). |
+
+**Guardar en la galería:** estados y archivo → Imágenes/Vídeos › `ElizaWA`; el sticker rápido y los editores guardan el `.webp` en Imágenes › `ElizaWA` y el `.ogg` en Música › `ElizaWA` (Android 10+; en Android 8–9 queda en la carpeta de la app).
+
+### Crear un módulo nuevo (otra «app»)
+```js
+WAAS.eliza.register({
+  id: "miapp", icon: "🧪", title: "Mi app", order: 50,
+  color: ["#ff7ac6", "#7a3cff"],              // degradado del icono (opcional)
+  build(C) {                                   // C: utilidades de ElizaWA (h, S, E, bridge, say, view, quick, galleryItem…)
+    return { el: C.h("div", null, "Hola"), show() {}, onStatuses() {}, onArchive() {}, badge: () => 0 };
+  },
+});
+```
+Debe registrarse antes de que arranque `main.js`; el icono aparece solo en la pantalla de inicio.
+
+### Puente nativo (`ElizaWABridge.kt`)
+`readChunk`, `deleteArchive`, miniaturas en `listStatuses`/`listArchive`, `savedIds`, `setAutoSave`/`autoSaveEnabled`, `saveToGallery` y `saveDataToGallery`. «ElizaWA Tools › Diagnóstico» comprueba que la APK las incluye todas.
+- `shim.js` conserva la hoja de estilos azul (`WAAS.elizaCSS`) al aplicar el tema DCPI; antes el azul no llegaba a verse.
+
+## DCPI SERVER (estado, mantenimiento y versiones)
+
+Servidor: `https://dcpi-server.dcpiurl.workers.dev` · solo endpoints **públicos** de lectura: `GET /api/health`, `/api/status`, `/api/version`.
+De las respuestas solo se leen `maintenance` (booleano), `message`, `latestVersion` y `minSupportedVersion`. **No hay contraseñas, secretos ni tokens administrativos en la app.**
+
+| Pieza | Archivo | Qué hace |
+|---|---|---|
+| Transporte | `DcpiServerBridge.kt` | GET por HTTPS a URL **fija** y lista blanca de 3 rutas, 8 s de tiempo de espera, tope de 64 KB, sin redirecciones; guarda el último estado válido; abre la página de versiones (solo si está configurada). |
+| Lógica | `assets/dcpi.js` | Valida respuestas, compara versiones, decide mantenimiento/actualización, caché, reintentos y ciclo de 12 h. |
+| Interfaz | `assets/ui.js` | Barra de estado en el panel, aviso inline de versión nueva, pantalla de mantenimiento / actualización obligatoria y app «🛰 Servidor». |
+
+**Comportamiento**
+- Consulta al iniciar (en segundo plano, sin bloquear nada), cada **12 h** mientras la app está abierta, al volver tras ≥12 h y al recuperar la red. Tras un fallo reintenta a 2 min → 10 min → 30 min → 2 h → 6 h.
+- **Mantenimiento:** `maintenance === true` muestra una pantalla con el mensaje EXACTO del servidor. Un error de red/HTTP/JSON **nunca** se interpreta como mantenimiento. Un mantenimiento cacheado se conserva sin conexión (marcado «último estado conocido») y caduca a las 24 h sin confirmar.
+- **Versiones:** instalada < `minSupportedVersion` → «Actualización necesaria» (en compilaciones de **depuración** solo se avisa, no se bloquea); instalada < `latestVersion` → aviso inline. Acepta `1.2`, `1.0.37`, `v3.0`…
+- **Alcance del bloqueo:** el mantenimiento y la actualización obligatoria bloquean el **panel de ElizaWA**; WhatsApp Web sigue funcionando.
+- **Sincronización:** solo mientras la app está abierta; no hay servicio en segundo plano.
+- **Versión instalada** = `versionName` de la APK. Para alinearla con el servidor: `VERSION_NAME=v3.0 ./build-termux.sh`.
+
+**Actualizaciones por GitHub Releases (preparado, desactivado):** rellena `RELEASES_OWNER` y `RELEASES_REPO` en `DcpiServerBridge.kt`; hasta entonces no se abre ninguna dirección. ElizaWA **nunca descarga ni instala** archivos por su cuenta.
+
+**Pruebas:** `tests/run-dcpi-tests.sh` (unitarias + integración con servidor HTTP local + interfaz en Chromium).
+
+## Personalización Anime (fondos)
+
+⚙️ **Ajustes › Personalización Anime** (app del teléfono ElizaWA): fondo **femenino** (2), **masculino** (2), **otros fondos** (3) y **↩ fondo original**. Además: intensidad del fondo (40–100 %), efecto cristal (glassmorphism) con desenfoque ajustable y modo ahorro sin cristal. El fondo elegido se guarda y se aplica en **todas las pestañas** del panel.
+
+- **Arte:** ilustraciones **originales** en estilo anime (siluetas de personajes de espaldas y paisajes), en SVG vertical 1080×1920 (7 fondos, ≤ 23 KB cada uno, 124 KB en total, sin filtros ni imágenes externas). Se adaptan a cualquier pantalla (`cover`). **No incluyen personajes ni marcas de terceros.**
+- **Cómo funciona:** `assets/anime.js` (catálogo + validación) y, en `ui.js`, dos capas dentro del `overlay` del panel con fundido cruzado de 0,7 s (el siguiente fondo se decodifica antes de mostrarse). Paneles y tarjetas usan vidrio translúcido; el texto se comprobó con ≥ 4,5:1 de contraste sobre capturas reales (peor caso medido 5,6:1).
+- **Sin afectar a WhatsApp:** todo vive en el shadow DOM del panel; no se toca el DOM, los estilos ni los datos de WhatsApp Web. Solo se guardan claves propias (`waas-*`). Quien no usa anime ve exactamente el aspecto de siempre.
+- **Añadir o cambiar fondos:** edita `tools/anime-art/generate.js` y ejecuta `node tools/anime-art/generate.js tools/anime-art/out && node tools/anime-art/build-anime-js.js tools/anime-art/out` (regenera `assets/anime.js`).
+
+## Aviso sobre el futuro del servidor
+
+⚙️ **Ajustes › Estado del servidor** muestra el estado actual (en directo, desde DCPI SERVER) y el comunicado: el servidor **continúa funcionando por ahora**; se estima que faltan **aproximadamente siete meses** para una posible cancelación; esta versión está prevista como la **última con soporte del servidor**; la app seguirá disponible con lo que funcione de forma local; algunas funciones que dependan del servidor podrían dejar de estar disponibles; **la fecha definitiva se comunicará oficialmente**. El texto **no** anuncia ninguna cancelación ni inventa fechas (una prueba lo vigila).
+
+- **Qué depende realmente del servidor (revisado en el código):** solo la consulta de **estado de mantenimiento y versiones** (`DcpiServerBridge.kt` / `dcpi.js`). Conversión, audio, estados, archivo, galería y fondos son locales; TikTok usa un servicio de terceros, no DCPI.
+- **Actualizar el comunicado:** edita la constante `SERVER_NOTICE` de `assets/ui.js` (único lugar). En esta actualización **no se elimina el servidor ni sus conexiones**.
+
+## Pruebas
+`tests/run-all-tests.sh` ejecuta: servidor (55), interfaz DCPI (32), anime (6 unitarias + 54 de interfaz).

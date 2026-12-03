@@ -1,0 +1,11 @@
+# Build
+build/
+.gradle/
+local.properties
+.idea/
+*.iml
+# Firma: nunca subir la keystore
+*.jks
+*.keystore
+# Checkout temporal de la extensión upstream (solo CI)
+upstream/
