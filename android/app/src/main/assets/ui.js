@@ -433,6 +433,18 @@
       modulo: typeof s.modulo === "string" ? s.modulo.slice(0, 24) : "estados",
       fav: Array.isArray(s.fav) ? s.fav.filter((x) => typeof x === "string").slice(0, 500) : [],
       anime: WAAS.anime ? WAAS.anime.sanitize(s.anime) : { fondo: "original", intensidad: 100, cristal: true, blur: 14 },
+      ui: (() => {
+        const u = s.ui && typeof s.ui === "object" ? s.ui : {};
+        const safeUrl = (v) => typeof v === "string" && /^https:\/\//i.test(v) && v.length < 2048 ? v : "";
+        const tabs = {};
+        if (u.tabs && typeof u.tabs === "object") Object.keys(u.tabs).slice(0, 12).forEach((k) => { const v = u.tabs[k]; if (v && typeof v === "object") tabs[k] = { url: safeUrl(v.url), kind: v.kind === "video" ? "video" : "image" }; });
+        return { nav: ["top", "bottom", "menu"].includes(u.nav) ? u.nav : "top",
+          glass: ["soft", "clear", "crystal"].includes(u.glass) ? u.glass : "soft",
+          accent: /^#[0-9a-f]{6}$/i.test(u.accent || "") ? u.accent : "#28a8ff",
+          accent2: /^#[0-9a-f]{6}$/i.test(u.accent2 || "") ? u.accent2 : "#a855f7",
+          wallpaper: safeUrl(u.wallpaper), wallpaperKind: u.wallpaperKind === "video" ? "video" : "image",
+          wallpaperSound: u.wallpaperSound === true, tabs };
+      })(),
       wm: {
         on: wm.on === true,
         text: typeof wm.text === "string" ? wm.text.slice(0, 28) : "DCPI · ElizaWA",
