@@ -1416,6 +1416,7 @@
         try { vid.load(); } catch (e) { /* nada */ }
         vid.style.display = "none";
         cover.removeAttribute("src"); cover.style.display = "none";
+        photoGrid.replaceChildren(); selectedPhotos.clear(); photoFiles.clear(); savePhotosBtn.disabled = true;
         if (s.vidUrl) URL.revokeObjectURL(s.vidUrl);
         if (s.coverUrl) URL.revokeObjectURL(s.coverUrl);
         Object.assign(s, { meta: {}, video: null, audio: null, ready: false, coverUrl: null, vidUrl: null });
@@ -1609,6 +1610,12 @@
       cancelBtn.addEventListener("click", () => { if (G.abort) G.abort.abort(); });
       sendBtn.addEventListener("click", () => sendVideo().catch((e) => log("error", "tiktok:enviar-error", e)));
       sendMixBtn.addEventListener("click", () => sendMix().catch((e) => log("error", "tiktok:mezcla-error", e)));
+      savePhotosBtn.addEventListener("click", () => {
+        if (!s.req || !selectedPhotos.size) return;
+        setStatus("Guardando fotos seleccionadas en Galería…", null);
+        try { NB.savePhotos(s.req, JSON.stringify(Array.from(selectedPhotos))); }
+        catch (e) { setStatus("No se pudieron guardar las fotos.", null, true); }
+      });
       copyBtn.addEventListener("click", () => {
         if (!s.ready || !s.req) return;
         setStatus("Guardando copia en Descargas/DCPI…", null);
@@ -1619,7 +1626,7 @@
         h("div", { class: "tt-link" }, input, pasteBtn, goBtn), linkNote, saveRow,
         h("div", { class: "muted" }, "TikWM solo se usa para resolver el enlace y bajar los archivos. El resto ocurre en tu teléfono."));
       const secPrev = section(2, "Vista previa y archivos", prev, h("div", { class: "tt-prevbox" }, vid),
-        h("div", { class: "tt-files" }, rowV.el, rowA.el), h("div", { class: "bar" }, barIn), status, h("div", { class: "row" }, cancelBtn));
+        h("div", { class: "tt-files" }, rowV.el, rowA.el), photoGrid, h("div", { class: "row" }, savePhotosBtn), h("div", { class: "bar" }, barIn), status, h("div", { class: "row" }, cancelBtn));
       secPrev.classList.remove("off"); // la vista previa y «Cancelar» siempre se pueden usar
       const secOut = section(3, "Usar en el editor", h("div", { class: "row" }, sendBtn), h("div", { class: "row" }, sendMixBtn), h("div", { class: "row" }, copyBtn));
 
