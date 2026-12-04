@@ -422,6 +422,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
         return when (kind) {
             "video" -> if (mime.startsWith("video/")) mime else "video/mp4"
             "cover" -> if (mime.startsWith("image/")) mime else "image/jpeg"
+            else -> if (kind.startsWith("photo_")) { if (mime.startsWith("image/")) mime else "image/jpeg" }
             else -> when {
                 mime.startsWith("audio/") -> mime
                 path.endsWith(".m4a") || path.endsWith(".mp4") -> "audio/mp4"
