@@ -2426,7 +2426,18 @@
     }
     const TAB_KEY = "waas-pestana";
     let active = Math.max(0, G.forms.findIndex((f) => f.id === store.get(TAB_KEY, "video")));
-    const tabBtns = G.forms.map((f, i) => h("button", { textContent: f.title, onclick: () => selectTab(i) }));
+    const tabBtns = G.forms.map((f, i) => h("button", { textContent: f.title, onclick: () => { selectTab(i); navMenu.style.display = "none"; } }));
+    const navMenu = h("div", { class: "tab-menu-panel", style: "display:none" }, ...tabBtns);
+    const navToggle = h("button", { class: "tab-menu-toggle", type: "button", textContent: "⋯", title: "Abrir pestañas", onclick: () => { navMenu.style.display = navMenu.style.display === "none" ? "grid" : "none"; } });
+    const tabsNav = h("nav", { class: "tabs" }, tabBtns);
+    function applyNavLayout() {
+      const mode = elizaState.ui.nav;
+      tabsNav.style.display = mode === "menu" ? "none" : "flex";
+      navToggle.style.display = mode === "menu" ? "inline-flex" : "none";
+      navMenu.style.display = "none";
+      panel.classList.toggle("tabs-bottom", mode === "bottom");
+      panel.classList.toggle("tabs-menu", mode === "menu");
+    }
     function selectTab(i) {
       if (G.busy) return;
       active = i;
@@ -2453,11 +2464,12 @@
         h("div", { class: "hdr-r" },
           h("a", { class: "kofi", href: "https://ko-fi.com/shirtep", target: "_blank", rel: "noopener", title: "La extensión es gratis. Si te sirve, puedes apoyar el proyecto en Ko-fi.", textContent: "☕ Apoyar" }),
           closeBtn)),
-      h("nav", { class: "tabs" }, tabBtns),
+      tabsNav, navToggle, navMenu,
       G.forms.map((f) => f.el), tools);
     const overlay = h("div", { class: "overlay", style: "display:none" }, panel);
     root.append(overlay);
     mountAnime(overlay); // fondos anime: capas dentro del panel de ElizaWA (no tocan WhatsApp Web)
+    applyNavLayout();
 
     const showEntry = (e) => {
       logBox.append(h("div", { class: e.level === "error" ? "e" : e.level === "warn" ? "w" : "" },
