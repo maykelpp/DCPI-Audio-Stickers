@@ -333,6 +333,8 @@
   .eliza-accordion-head[aria-expanded="true"] .eliza-chevron { transform:rotate(180deg); }
   .eliza-chevron { color:var(--accent); font-size:20px; transition:transform .18s; }
   .eliza-accordion-body { padding-top:8px; }
+  .panel.glass-clear :is(header,nav.tabs,section,details,.eliza-card,.eliza-tool,.eliza-widget,.eliza-hero,.eliza-tile,.eliza-qbox,.eliza-selbar,.tabs button,.sec,.act,.summary) { background-color:rgba(255,255,255,.075); border-color:rgba(255,255,255,.25); backdrop-filter:blur(var(--anime-blur,14px)) saturate(1.4); -webkit-backdrop-filter:blur(var(--anime-blur,14px)) saturate(1.4); }
+  .panel.glass-crystal :is(header,nav.tabs,section,details,.eliza-card,.eliza-tool,.eliza-widget,.eliza-hero,.eliza-tile,.eliza-qbox,.eliza-selbar,.tabs button,.sec,.act,.summary) { background:linear-gradient(135deg,rgba(255,255,255,.23),rgba(255,255,255,.045)); border-color:rgba(255,255,255,.38); backdrop-filter:blur(calc(var(--anime-blur,14px) + 4px)) saturate(1.6); -webkit-backdrop-filter:blur(calc(var(--anime-blur,14px) + 4px)) saturate(1.6); box-shadow:inset 0 1px rgba(255,255,255,.25),0 10px 28px rgba(0,0,0,.2); }
   .panel.glass-clear .eliza-tool,.panel.glass-clear .eliza-card,.panel.glass-clear .eliza-hero,.panel.glass-clear section { background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.26); }
   .panel.glass-crystal .eliza-tool,.panel.glass-crystal .eliza-card,.panel.glass-crystal .eliza-hero,.panel.glass-crystal section { background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.045)); border-color:rgba(255,255,255,.38); box-shadow:inset 0 1px rgba(255,255,255,.28),0 10px 28px rgba(0,0,0,.18); }
   .anime-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; margin:10px 0; }
@@ -2245,9 +2247,12 @@
           h("button", { class: "sec", textContent: "Cambiar carpeta", onclick: () => bridge.pickFolder() }),
           h("button", { class: "sec", textContent: "🖼 Todo el archivo → galería", onclick: () => C.galleryMany(S.archive) }), reset));
 
+      const navSelect = C.selectEl([["top","Pestañas arriba"],["bottom","Pestañas abajo"],["menu","Panel de tres puntos"]], E.ui.nav, (v)=>{E.ui.nav=v;C.saveEliza();applyNavLayout();});
+      const tNav = tool("nav", "▦ Barra de navegación", "Elige cómo mostrar las pestañas de la aplicación.", navSelect);
+
       const all = () => { paintAuto(); paintStats(); paintClean(); paintDiag(); };
       return {
-        el: h("div", null, h("div", { class: "muted", textContent: "ElizaWA Tools · herramientas del módulo. Aquí se suman las funciones avanzadas." }), tAuto, tStats, tClean, tCfg, tDiag, tMisc,
+        el: h("div", null, h("div", { class: "muted", textContent: "ElizaWA Tools · herramientas del módulo. Aquí se suman las funciones avanzadas." }), tAuto, tStats, tClean, tCfg, tDiag, tMisc, tNav,
           h("article",{class:"eliza-tool dcpi-notice"},h("h5",{textContent:"TikTok Web · próximamente"}),h("p",{textContent:"Se viene un proyecto conjunto con WhatsApp Web para ampliar las herramientas de ElizaWA."}))),
         show: all, onStatuses: () => { paintStats(); }, onArchive: () => { paintStats(); paintClean(); }, onSettings: all,
       };
@@ -2370,7 +2375,7 @@
 
     function mountAnime(overlayEl) {
       const a = h("div", { class: "anime-layer", "aria-hidden": "true" }), b = h("div", { class: "anime-layer", "aria-hidden": "true" });
-      animeVideo = h("video", { class:"anime-video", playsInline:true, loop:true, muted:true, preload:"metadata" });
+      animeVideo = h("video", { class:"anime-video", playsInline:true, loop:true, muted:true, controls:true, preload:"metadata" });
       overlayEl.insertBefore(animeVideo, overlayEl.firstChild);
       overlayEl.insertBefore(b, overlayEl.firstChild); overlayEl.insertBefore(a, overlayEl.firstChild);
       animeLayers = [a, b];
