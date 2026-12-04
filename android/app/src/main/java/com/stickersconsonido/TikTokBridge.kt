@@ -429,38 +429,46 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
     private fun exportJob(job: Job): List<String> {
         val out = mutableListOf<String>()
         for (kind in listOf("video", "audio")) {
-            val f = job.files[kind] ?: continue
-            val dest = exportToDownloads(f, f.name, job.mimes[kind] ?: "application/octet-stream")
-            if (dest != null) out.add(dest)
+            val src = job.files[kind] ?: continue
+            val mime = job.mimes[kind] ?: "application/octet-stream"
+            val saved = exportToMediaLibrary(src, src.name, mime, kind)
+            if (saved != null) out.add(saved)
         }
         return out
     }
 
-    private fun exportToDownloads(src: File, displayName: String, mime: String): String? = try {
+    /**
+     * Guarda en las colecciones públicas de Android: vídeo en Movies/DCPI y audio en Music/DCPI.
+     * MediaStore hace que aparezcan en Galería y en el reproductor de música sin permisos amplios.
+     */
+    private fun exportToMediaLibrary(src: File, displayName: String, mime: String, kind: String): String? = try {
+        val folder = if (kind == "audio") Environment.DIRECTORY_MUSIC else Environment.DIRECTORY_MOVIES
         if (Build.VERSION.SDK_INT >= 29) {
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
                 put(MediaStore.MediaColumns.MIME_TYPE, mime)
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/DCPI")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "$folder/DCPI")
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val resolver = activity.contentResolver
-            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-            if (uri == null) null else {
-                val ok = resolver.openOutputStream(uri)?.use { o -> src.inputStream().use { it.copyTo(o) }; true } ?: false
-                values.clear()
-                values.put(MediaStore.MediaColumns.IS_PENDING, 0)
-                resolver.update(uri, values, null, null)
-                if (ok) "Descargas/DCPI/$displayName" else null
-            }
+            val collection = if (kind == "audio") MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+                else MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            val uri = resolver.insert(collection, values) ?: return null
+            val ok = resolver.openOutputStream(uri)?.use { output ->
+                src.inputStream().use { input -> input.copyTo(output) }
+                true
+            } ?: false
+            values.clear()
+            values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+            if (ok) "$folder/DCPI/$displayName" else null
         } else {
-            // Android 8–9: carpeta de la propia app (no necesita permisos de almacenamiento).
-            val dir = File(activity.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "DCPI").apply { mkdirs() }
+            val dir = File(activity.getExternalFilesDir(folder), "DCPI").apply { mkdirs() }
             src.copyTo(File(dir, displayName), overwrite = true)
-            "Android/data/${activity.packageName}/files/Download/DCPI/$displayName"
+            "Android/data/${activity.packageName}/files/$folder/DCPI/$displayName"
         }
     } catch (e: Exception) {
-        Log.w(TAG, "exportar a Descargas", e)
+        Log.w(TAG, "guardar en biblioteca multimedia", e)
         null
     }
 
