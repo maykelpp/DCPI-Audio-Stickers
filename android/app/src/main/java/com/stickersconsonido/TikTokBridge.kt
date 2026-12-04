@@ -201,6 +201,20 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
             put("photoCount", images?.length() ?: 0)
         }
 
+        // Descarga cada foto por separado para permitir selección individual.
+        if (images != null) {
+            for (i in 0 until minOf(images.length(), 30)) {
+                check(job)
+                val url = resolveMediaUrl(images.optString(i)) ?: continue
+                val kind = "photo_" + i
+                val photo = try { download(job, listOf(url), kind, progress = true) }
+                    catch (e: Cancelled) { throw e } catch (e: Exception) { null }
+                if (photo != null) emit(job, "photo") {
+                    put("kind", kind); put("name", photo.name); put("size", photo.length()); put("mime", job.mimes[kind]); put("index", i)
+                }
+            }
+        }
+
         // Portada: pequeña, sirve de vista previa inmediata. Si falla no pasa nada.
         if (coverUrls.isNotEmpty()) {
             val c = try { download(job, coverUrls, "cover", progress = false) } catch (e: Cancelled) { throw e } catch (e: Exception) { null }
