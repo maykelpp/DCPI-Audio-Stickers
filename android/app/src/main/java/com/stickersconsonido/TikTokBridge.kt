@@ -47,7 +47,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
         private const val KEEP_JOBS = 8                    // descargas locales conservadas
         private const val MAX_AGE_MS = 7L * 24 * 3600 * 1000
         private val ID_RE = Regex("^[A-Za-z0-9_-]{1,40}$")
-        private val KINDS = setOf("video", "audio", "cover")
+        private val KIND_RE = Regex("^(video|audio|cover|photo_[0-9]{1,2})$")
         private val LINK_RE = Regex(
             "(?<![A-Za-z0-9.@-])(?:https?://)?(?:[a-z0-9-]+\\.)*tiktok\\.com/[^\\s\"'<>]*",
             RegexOption.IGNORE_CASE
@@ -120,7 +120,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
     /** Devuelve un trozo del archivo local en base64 (sin saltos de línea). Cadena vacía = error o fin. */
     @JavascriptInterface
     fun readChunk(reqId: String, kind: String, offset: Int, length: Int): String {
-        if (!ID_RE.matches(reqId) || kind !in KINDS || offset < 0 || length <= 0) return ""
+        if (!ID_RE.matches(reqId) || !KIND_RE.matches(kind) || offset < 0 || length <= 0) return ""
         val f = jobs[reqId]?.files?.get(kind) ?: return ""
         return try {
             RandomAccessFile(f, "r").use { raf ->
@@ -186,7 +186,8 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
             .mapNotNull { resolveMediaUrl(it) }.distinct()
         val coverUrls = listOf(data.optString("origin_cover"), data.optString("cover"))
             .mapNotNull { resolveMediaUrl(it) }.distinct()
-        val isPhotos = (data.optJSONArray("images")?.length() ?: 0) > 0
+        val images = data.optJSONArray("images")
+        val isPhotos = (images?.length() ?: 0) > 0
 
         emit(job, "info") {
             put("id", id)
@@ -197,6 +198,31 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
             put("hasVideo", videoUrls.isNotEmpty() && !isPhotos)
             put("hasAudio", audioUrls.isNotEmpty())
             put("music", music?.optString("title").orEmpty())
+            put("photoCount", images?.length() ?: 0)
+        }
+
+        // Descarga cada foto por separado para permitir selección individual.
+        if (images != null) {
+            for (i in 0 until minOf(images.length(), 30)) {
+                check(job)
+                val imageItem = images.opt(i)
+                val imageUrl = when (imageItem) {
+                    is JSONObject -> {
+                        val list = imageItem.optJSONArray("url_list")
+                        imageItem.optString("url").takeIf { it.isNotBlank() }
+                            ?: imageItem.optString("url_list").takeIf { it.startsWith("http") }
+                            ?: list?.optString(0)
+                    }
+                    else -> images.optString(i)
+                }
+                val url = resolveMediaUrl(imageUrl) ?: continue
+                val kind = "photo_" + i
+                val photo = try { download(job, listOf(url), kind, progress = true) }
+                    catch (e: Cancelled) { throw e } catch (e: Exception) { null }
+                if (photo != null) emit(job, "photo") {
+                    put("kind", kind); put("name", photo.name); put("size", photo.length()); put("mime", job.mimes[kind]); put("index", i)
+                }
+            }
         }
 
         // Portada: pequeña, sirve de vista previa inmediata. Si falla no pasa nada.
@@ -220,6 +246,8 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
         }
 
         if (audioUrls.isNotEmpty()) {
+            val trackTitle = music?.optString("title").orEmpty().trim()
+            if (trackTitle.isNotBlank()) job.base = sanitize(trackTitle + "_" + id)
             emit(job, "status") { put("msg", "Descargando el audio…") }
             val a = try { download(job, audioUrls, "audio", progress = true, wantAudio = true) } catch (e: Cancelled) { throw e } catch (e: Exception) { null }
             if (a != null) {
@@ -229,7 +257,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
                 emit(job, "warn") { put("msg", "No se pudo obtener el audio por separado; el vídeo conserva su sonido.") }
             }
         }
-        if (!hasVideo && !hasAudio) throw TikError("No se pudo descargar nada de esta publicación.")
+        val hasPhotos = job.files.keys.any { it.startsWith("photo_") }\n        if (!hasVideo && !hasAudio && !hasPhotos) throw TikError("No se pudo descargar ningún archivo de esta publicación.")
 
         var saved: List<String> = emptyList()
         if (saveCopy) {
@@ -240,6 +268,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
         emit(job, "ready") {
             put("hasVideo", hasVideo)
             put("hasAudio", hasAudio)
+            put("hasPhotos", hasPhotos)
             put("saved", org.json.JSONArray(saved))
         }
     }
@@ -405,7 +434,9 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
         return when (kind) {
             "video" -> if (mime.startsWith("video/")) mime else "video/mp4"
             "cover" -> if (mime.startsWith("image/")) mime else "image/jpeg"
-            else -> when {
+            else -> if (kind.startsWith("photo_")) {
+                if (mime.startsWith("image/")) mime else "image/jpeg"
+            } else when {
                 mime.startsWith("audio/") -> mime
                 path.endsWith(".m4a") || path.endsWith(".mp4") -> "audio/mp4"
                 path.endsWith(".ogg") -> "audio/ogg"
@@ -417,6 +448,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
 
     private fun extFor(kind: String, mime: String): String = when {
         kind == "video" -> if (mime.contains("webm")) "webm" else "mp4"
+        kind.startsWith("photo_") || kind == "photo" -> when { mime.contains("webp") -> "webp"; mime.contains("png") -> "png"; else -> "jpg" }
         kind == "cover" -> when { mime.contains("webp") -> "webp"; mime.contains("png") -> "png"; else -> "jpg" }
         mime.contains("mp4") || mime.contains("m4a") || mime.contains("aac") -> "m4a"
         mime.contains("ogg") -> "ogg"
@@ -426,41 +458,64 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
 
     // ------------------------------------------------------------------ copia en Descargas
 
+    @JavascriptInterface
+    fun savePhotos(reqId: String, selectedJson: String) {
+        val job = jobs[reqId] ?: return
+        pool.execute {
+            val selected = try { org.json.JSONArray(selectedJson) } catch (_: Exception) { org.json.JSONArray() }
+            val paths = mutableListOf<String>()
+            for (i in 0 until selected.length()) {
+                val kind = selected.optString(i)
+                if (!kind.matches(Regex("^photo_[0-9]{1,2}$"))) continue
+                val src = job.files[kind] ?: continue
+                exportToMediaLibrary(src, src.name, job.mimes[kind] ?: "image/jpeg", "photo")?.let { paths.add(it) }
+            }
+            emit(job, "photos_saved") { put("paths", org.json.JSONArray(paths)) }
+        }
+    }
+
     private fun exportJob(job: Job): List<String> {
         val out = mutableListOf<String>()
         for (kind in listOf("video", "audio")) {
-            val f = job.files[kind] ?: continue
-            val dest = exportToDownloads(f, f.name, job.mimes[kind] ?: "application/octet-stream")
-            if (dest != null) out.add(dest)
+            val src = job.files[kind] ?: continue
+            val mime = job.mimes[kind] ?: "application/octet-stream"
+            val saved = exportToMediaLibrary(src, src.name, mime, kind)
+            if (saved != null) out.add(saved)
         }
         return out
     }
 
-    private fun exportToDownloads(src: File, displayName: String, mime: String): String? = try {
+    /**
+     * Guarda en las colecciones públicas de Android: vídeo en Movies/DCPI y audio en Music/DCPI.
+     * MediaStore hace que aparezcan en Galería y en el reproductor de música sin permisos amplios.
+     */
+    private fun exportToMediaLibrary(src: File, displayName: String, mime: String, kind: String): String? = try {
+        val folder = when (kind) { "audio" -> Environment.DIRECTORY_MUSIC; "photo" -> Environment.DIRECTORY_PICTURES; else -> Environment.DIRECTORY_MOVIES }
         if (Build.VERSION.SDK_INT >= 29) {
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
                 put(MediaStore.MediaColumns.MIME_TYPE, mime)
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/DCPI")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "$folder/DCPI")
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val resolver = activity.contentResolver
-            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-            if (uri == null) null else {
-                val ok = resolver.openOutputStream(uri)?.use { o -> src.inputStream().use { it.copyTo(o) }; true } ?: false
-                values.clear()
-                values.put(MediaStore.MediaColumns.IS_PENDING, 0)
-                resolver.update(uri, values, null, null)
-                if (ok) "Descargas/DCPI/$displayName" else null
-            }
+            val collection = when (kind) { "audio" -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI; "photo" -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI; else -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI }
+            val uri = resolver.insert(collection, values) ?: return null
+            val ok = resolver.openOutputStream(uri)?.use { output ->
+                src.inputStream().use { input -> input.copyTo(output) }
+                true
+            } ?: false
+            values.clear()
+            values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+            if (ok) "$folder/DCPI/$displayName" else null
         } else {
-            // Android 8–9: carpeta de la propia app (no necesita permisos de almacenamiento).
-            val dir = File(activity.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "DCPI").apply { mkdirs() }
+            val dir = File(activity.getExternalFilesDir(folder), "DCPI").apply { mkdirs() }
             src.copyTo(File(dir, displayName), overwrite = true)
-            "Android/data/${activity.packageName}/files/Download/DCPI/$displayName"
+            "Android/data/${activity.packageName}/files/$folder/DCPI/$displayName"
         }
     } catch (e: Exception) {
-        Log.w(TAG, "exportar a Descargas", e)
+        Log.w(TAG, "guardar en biblioteca multimedia", e)
         null
     }
 

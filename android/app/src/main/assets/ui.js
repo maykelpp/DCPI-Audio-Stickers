@@ -154,6 +154,52 @@
   .tt-file.ok { border-color: rgba(57,255,20,.35); } .tt-file.ok span:last-child { color: var(--ok); }
   .tt-file.bad span:last-child { color: var(--warn); }
 
+
+  /* DCPI Glass v2: profundidad real, capas y superficies translúcidas */
+  .panel.anime-glass {
+    background: linear-gradient(145deg,rgba(13,22,28,.78),rgba(4,9,13,.88)) !important;
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(255,255,255,.035),
+      0 22px 70px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.035);
+    backdrop-filter: blur(26px) saturate(155%);
+    -webkit-backdrop-filter: blur(26px) saturate(155%);
+  }
+  .panel.anime-glass.glass-clear {
+    background:linear-gradient(135deg,rgba(10,18,26,.56),rgba(3,7,12,.70)) !important;
+    backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
+  }
+  .panel.anime-glass.glass-crystal {
+    background:linear-gradient(135deg,rgba(235,248,255,.17),rgba(15,27,39,.67) 42%,rgba(3,8,14,.80)) !important;
+    border-color:rgba(235,248,255,.28);
+    backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);
+  }
+  .panel.anime-on section,.panel.anime-on .eliza-tool,.panel.anime-on .eliza-card,
+  .panel.anime-on .summary,.panel.anime-on .tt-file {
+    background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035)) !important;
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 28px rgba(0,0,0,.18);
+    backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  }
+  .panel.anime-on input[type=text],.panel.anime-on input[type=number],.panel.anime-on select,
+  .panel.anime-on .logbox {
+    background:rgba(2,7,12,.48);border-color:rgba(255,255,255,.20);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.22);
+  }
+  .panel.anime-on .tabs {background:rgba(4,10,16,.52);border-bottom-color:rgba(255,255,255,.14);
+    backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);}
+  .tabs button.waas-tab {display:flex;align-items:center;justify-content:center;gap:7px;position:relative;
+    background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.025));
+    border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 5px 16px rgba(0,0,0,.16);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
+  .tabs button.waas-tab .waas-tab-arrow {font-size:15px;opacity:.65;transition:transform .2s,opacity .2s;}
+  .tabs button.waas-tab.on {background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 65%,#fff));
+    border-color:rgba(255,255,255,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 7px 22px var(--glow);}
+  .tabs button.waas-tab.on .waas-tab-arrow {transform:rotate(180deg);opacity:1;}
+  .tabs button.waas-tab:not(.on) {color:var(--fg);}
+  .tabs button.waas-tab:active {transform:translateY(1px) scale(.985);}
+  .anime-layer {background-size:cover;background-repeat:no-repeat;background-position:center center;}
+  .anime-video {position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;opacity:var(--anime-op,1);filter:blur(var(--anime-blur,0px));}
+
   /* ============ Teléfonos y pantallas pequeñas ============ */
   @media (max-width: 640px) {
     .overlay { align-items: stretch; }
@@ -306,6 +352,7 @@
   .dcpi-ok { color:var(--ok); } .dcpi-bad { color:var(--err); } .dcpi-warn { color:var(--warn); }
   @keyframes dcpiPulse { 0%,100% { opacity:1; } 50% { opacity:.25; } }
   .overlay.anime-fade .panel { transition: background-color .6s ease, box-shadow .6s ease; } /* solo tras usar un fondo anime: sin cambios para quien no lo use */
+  .anime-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; opacity:var(--anime-op,1); pointer-events:none; display:none; }
   .anime-layer { position:absolute; inset:0; z-index:0; pointer-events:none; opacity:0; background-size:cover; background-repeat:no-repeat; background-position:center 55%; transition:opacity .7s ease; will-change:opacity; }
   .anime-layer.on { opacity:var(--anime-op,1); }
   .overlay.anime-on { background:rgba(4,6,16,.30); }
@@ -321,6 +368,21 @@
   .overlay.anime-on .panel.anime-on .sec { background:rgba(6,9,26,.58); border-color:rgba(255,255,255,.36); color:#fff; }
   .overlay.anime-on .panel.anime-on .sec:hover:not(:disabled) { background:rgba(40,48,96,.72); }
   .overlay.anime-on .panel.anime-on .tabs button:not(.on) { background:rgba(6,9,26,.55); border-color:rgba(255,255,255,.30); color:#fff; }
+  .promo-banner { margin:8px 0; border:1px solid var(--line2); border-radius:14px; overflow:hidden; background:rgba(0,0,0,.2); max-height:180px; }
+  .promo-banner img,.promo-banner video { display:block; width:100%; max-height:180px; object-fit:cover; }
+  .tab-menu-toggle { display:none; min-height:42px; min-width:46px; margin:8px 0; border:1px solid var(--line2); border-radius:12px; background:var(--card); color:var(--fg); font-size:24px; align-items:center; justify-content:center; }
+  .tab-menu-panel { position:sticky; top:65px; z-index:9; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:10px; margin:8px 0; border:1px solid var(--line2); border-radius:14px; background:rgba(5,15,30,.94); box-shadow:0 12px 28px rgba(0,0,0,.35); }
+  .panel.tabs-bottom { display:flex; flex-direction:column; }
+  .panel.tabs-bottom > nav.tabs { order:20; position:sticky; bottom:0; top:auto; margin-top:auto; border-top:1px solid var(--line); border-bottom:0; }
+  .panel.tabs-menu .tab-menu-toggle { display:inline-flex; }
+  .eliza-accordion-head { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 2px; border:0; background:transparent; color:var(--fg); text-align:left; font-weight:800; }
+  .eliza-accordion-head[aria-expanded="true"] .eliza-chevron { transform:rotate(180deg); }
+  .eliza-chevron { color:var(--accent); font-size:20px; transition:transform .18s; }
+  .eliza-accordion-body { padding-top:8px; }
+  .panel.glass-clear :is(header,nav.tabs,section,details,.eliza-card,.eliza-tool,.eliza-widget,.eliza-hero,.eliza-tile,.eliza-qbox,.eliza-selbar,.tabs button,.sec,.act,.summary) { background-color:rgba(255,255,255,.075); border-color:rgba(255,255,255,.25); backdrop-filter:blur(var(--anime-blur,14px)) saturate(1.4); -webkit-backdrop-filter:blur(var(--anime-blur,14px)) saturate(1.4); }
+  .panel.glass-crystal :is(header,nav.tabs,section,details,.eliza-card,.eliza-tool,.eliza-widget,.eliza-hero,.eliza-tile,.eliza-qbox,.eliza-selbar,.tabs button,.sec,.act,.summary) { background:linear-gradient(135deg,rgba(255,255,255,.23),rgba(255,255,255,.045)); border-color:rgba(255,255,255,.38); backdrop-filter:blur(calc(var(--anime-blur,14px) + 4px)) saturate(1.6); -webkit-backdrop-filter:blur(calc(var(--anime-blur,14px) + 4px)) saturate(1.6); box-shadow:inset 0 1px rgba(255,255,255,.25),0 10px 28px rgba(0,0,0,.2); }
+  .panel.glass-clear .eliza-tool,.panel.glass-clear .eliza-card,.panel.glass-clear .eliza-hero,.panel.glass-clear section { background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.26); }
+  .panel.glass-crystal .eliza-tool,.panel.glass-crystal .eliza-card,.panel.glass-crystal .eliza-hero,.panel.glass-crystal section { background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.045)); border-color:rgba(255,255,255,.38); box-shadow:inset 0 1px rgba(255,255,255,.28),0 10px 28px rgba(0,0,0,.18); }
   .anime-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; margin:10px 0; }
   .anime-thumb { all:unset; box-sizing:border-box; display:flex; flex-direction:column; gap:6px; padding:6px; border:2px solid var(--line2); border-radius:14px; background:var(--card); cursor:pointer; text-align:center; -webkit-tap-highlight-color:transparent; }
   .anime-thumb.sel { border-color:var(--accent); box-shadow:0 0 14px var(--glow); }
@@ -433,6 +495,20 @@
       modulo: typeof s.modulo === "string" ? s.modulo.slice(0, 24) : "estados",
       fav: Array.isArray(s.fav) ? s.fav.filter((x) => typeof x === "string").slice(0, 500) : [],
       anime: WAAS.anime ? WAAS.anime.sanitize(s.anime) : { fondo: "original", intensidad: 100, cristal: true, blur: 14 },
+      ui: (() => {
+        const u = s.ui && typeof s.ui === "object" ? s.ui : {};
+        const safeUrl = (v) => typeof v === "string" && /^https:\/\//i.test(v) && v.length < 2048 && v.indexOf("\\") < 0 && v.indexOf("\"") < 0 && v.indexOf(" ") < 0 ? v : "";
+        const tabs = {};
+        if (u.tabs && typeof u.tabs === "object") Object.keys(u.tabs).slice(0, 12).forEach((k) => { const v = u.tabs[k]; if (v && typeof v === "object") tabs[k] = { url: safeUrl(v.url), kind: v.kind === "video" ? "video" : "image", fit: ["cover","contain","fill"].includes(v.fit) ? v.fit : "cover", pos: typeof v.pos === "string" && /^(\d{1,3})%\s+(\d{1,3})%$/.test(v.pos) ? v.pos : "50% 50%" }; });
+        return { nav: ["top", "bottom", "menu"].includes(u.nav) ? u.nav : "top",
+          glass: ["soft", "clear", "crystal"].includes(u.glass) ? u.glass : "soft",
+          accent: /^#[0-9a-f]{6}$/i.test(u.accent || "") ? u.accent : "#28a8ff",
+          accent2: /^#[0-9a-f]{6}$/i.test(u.accent2 || "") ? u.accent2 : "#a855f7",
+          wallpaper: safeUrl(u.wallpaper), wallpaperKind: u.wallpaperKind === "video" ? "video" : "image",
+          wallpaperFit: ["cover","contain","fill"].includes(u.wallpaperFit) ? u.wallpaperFit : "cover",
+          wallpaperPos: typeof u.wallpaperPos === "string" && /^(\d{1,3})%\s+(\d{1,3})%$/.test(u.wallpaperPos) ? u.wallpaperPos : "50% 50%",
+          wallpaperSound: u.wallpaperSound === true, bannerUrl: safeUrl(u.bannerUrl), bannerKind: u.bannerKind === "video" ? "video" : "image", bannerSound: u.bannerSound === true, tabs };
+      })(),
       wm: {
         on: wm.on === true,
         text: typeof wm.text === "string" ? wm.text.slice(0, 28) : "DCPI · ElizaWA",
@@ -1316,6 +1392,10 @@
         return { el, set: (txt, cls) => { st.textContent = txt; el.className = "tt-file" + (cls ? " " + cls : ""); } };
       };
       const rowV = fileRow("Vídeo"), rowA = fileRow("Audio");
+      const photoGrid = h("div", { class: "tt-files" });
+      const selectedPhotos = new Set();
+      const photoFiles = new Map();
+      const savePhotosBtn = h("button", { class: "act", textContent: "Guardar fotos seleccionadas", disabled: true });\n      const sendPhotoBtn = h("button", { class: "sec", textContent: "Abrir foto seleccionada en el editor", disabled: true });
       const barIn = h("div");
       const status = h("div", { class: "status" });
       const setStatus = (txt, frac, isErr) => {
@@ -1336,6 +1416,7 @@
         try { vid.load(); } catch (e) { /* nada */ }
         vid.style.display = "none";
         cover.removeAttribute("src"); cover.style.display = "none";
+        photoGrid.replaceChildren(); selectedPhotos.clear(); photoFiles.clear(); savePhotosBtn.disabled = true; sendPhotoBtn.disabled = true;
         if (s.vidUrl) URL.revokeObjectURL(s.vidUrl);
         if (s.coverUrl) URL.revokeObjectURL(s.coverUrl);
         Object.assign(s, { meta: {}, video: null, audio: null, ready: false, coverUrl: null, vidUrl: null });
@@ -1427,6 +1508,21 @@
                 break;
               case "warn": rowA.set(ev.msg, "bad"); log("warn", "tiktok:aviso", { msg: ev.msg }); break;
               case "saved": afterEvent(ev); break;
+              case "photo": {
+                const kind = ev.kind;
+                pull(req, kind, ev.name, ev.mime || "image/jpeg", ev.size).then((file) => {
+                  if (s.req !== req) return;
+                  photoFiles.set(kind, file);
+                  const url = URL.createObjectURL(file);
+                  const check = h("input", { type: "checkbox", checked: true });
+                  selectedPhotos.add(kind);
+                  check.addEventListener("change", () => { if (check.checked) selectedPhotos.add(kind); else selectedPhotos.delete(kind); savePhotosBtn.disabled = selectedPhotos.size === 0; sendPhotoBtn.disabled = selectedPhotos.size === 0; });
+                  photoGrid.append(h("label", { class: "chk" }, check, h("img", { src: url, alt: "Foto " + (ev.index + 1), style: "width:76px;height:76px;object-fit:cover;border-radius:8px" }), h("span", null, "Foto " + (ev.index + 1))));
+                  savePhotosBtn.disabled = selectedPhotos.size === 0;
+                }).catch((e) => log("warn", "tiktok:foto", e));
+                break;
+              }
+              case "photos_saved": setStatus(ev.paths && ev.paths.length ? "Fotos guardadas en " + ev.paths.join(" · ") : "No se pudieron guardar las fotos.", null, !(ev.paths && ev.paths.length)); break;
               case "ready": finish(resolve, ev); break;
               case "error": finish(reject, new Error(ev.msg || "Error desconocido.")); break;
               case "cancelled": finish(reject, new Error("Cancelado.")); break;
@@ -1470,7 +1566,7 @@
                 (f) => setStatus("Preparando el audio…", 0.9 + 0.1 * f));
               rowA.set("✓ " + s.audio.name + " · " + fmtB(s.audio.size), "ok");
             }
-            s.ready = !!(s.video || s.audio);
+            s.ready = !!(s.video || s.audio || photoFiles.size);
             const saved = done && done.saved && done.saved.length ? done.saved : null;
             setStatus(saved ? "Listo. Copia guardada en " + saved.join(" · ") : "Listo. Vídeo y audio guardados dentro de la app.", 1);
             log("info", "tiktok:listo", { video: s.video && s.video.size, audio: s.audio && s.audio.size, copia: !!saved });
@@ -1514,6 +1610,22 @@
       cancelBtn.addEventListener("click", () => { if (G.abort) G.abort.abort(); });
       sendBtn.addEventListener("click", () => sendVideo().catch((e) => log("error", "tiktok:enviar-error", e)));
       sendMixBtn.addEventListener("click", () => sendMix().catch((e) => log("error", "tiktok:mezcla-error", e)));
+      sendPhotoBtn.addEventListener("click", async () => {
+        if (G.busy || !selectedPhotos.size) return;
+        const kind = Array.from(selectedPhotos).sort()[0];
+        const file = photoFiles.get(kind);
+        const idx = G.forms.findIndex((f) => f.id === "imagen");
+        if (!file || idx < 0) return;
+        setStatus("Abriendo " + file.name + " en el editor de imagen…", null);
+        selectTab(idx);
+        await G.forms[idx].loadFile(file);
+      });
+      savePhotosBtn.addEventListener("click", () => {
+        if (!s.req || !selectedPhotos.size) return;
+        setStatus("Guardando fotos seleccionadas en Galería…", null);
+        try { NB.savePhotos(s.req, JSON.stringify(Array.from(selectedPhotos))); }
+        catch (e) { setStatus("No se pudieron guardar las fotos.", null, true); }
+      });
       copyBtn.addEventListener("click", () => {
         if (!s.ready || !s.req) return;
         setStatus("Guardando copia en Descargas/DCPI…", null);
@@ -1524,7 +1636,7 @@
         h("div", { class: "tt-link" }, input, pasteBtn, goBtn), linkNote, saveRow,
         h("div", { class: "muted" }, "TikWM solo se usa para resolver el enlace y bajar los archivos. El resto ocurre en tu teléfono."));
       const secPrev = section(2, "Vista previa y archivos", prev, h("div", { class: "tt-prevbox" }, vid),
-        h("div", { class: "tt-files" }, rowV.el, rowA.el), h("div", { class: "bar" }, barIn), status, h("div", { class: "row" }, cancelBtn));
+        h("div", { class: "tt-files" }, rowV.el, rowA.el), photoGrid, h("div", { class: "row" }, savePhotosBtn), h("div", { class: "bar" }, barIn), status, h("div", { class: "row" }, cancelBtn));
       secPrev.classList.remove("off"); // la vista previa y «Cancelar» siempre se pueden usar
       const secOut = section(3, "Usar en el editor", h("div", { class: "row" }, sendBtn), h("div", { class: "row" }, sendMixBtn), h("div", { class: "row" }, copyBtn));
 
@@ -1556,6 +1668,9 @@
       const on = !!G.forms[active] && G.forms[active].id === "elizawa";
       panelEl.classList.toggle("elizawa-blue", on);
       for (const k of Object.keys(ELIZA_TONES)) panelEl.classList.toggle("tone-" + k, on && elizaState.tono === k);
+      panelEl.style.setProperty("--accent", elizaState.ui.accent);
+      panelEl.style.setProperty("--anime-accent", elizaState.ui.accent);
+      panelEl.style.setProperty("--glass-accent2", elizaState.ui.accent2);
     }
 
     function registerElizaBuiltins() {
@@ -2115,7 +2230,24 @@
     // ------------------------------------------------------------ módulo 🧰 ElizaWA Tools
     function moduloTools(C) {
       const { S, E, bridge, h, say, has } = C;
-      const tool = (title, desc, ...body) => h("article", { class: "eliza-tool" }, h("h4", { textContent: title }), desc ? h("div", { class: "muted", textContent: desc }) : null, ...body);
+      let openTool = "auto";
+      const tool = (id, title, desc, ...body) => {
+        const article = h("article", { class: "eliza-tool eliza-accordion" });
+        const head = h("button", { class: "eliza-accordion-head", type:"button", "aria-expanded": id === openTool ? "true" : "false" },
+          h("span", {textContent:title}), h("span", {class:"eliza-chevron",textContent:"⌄"}));
+        const content = h("div", {class:"eliza-accordion-body",style:id === openTool ? "" : "display:none"},
+          desc ? h("div",{class:"muted",textContent:desc}) : null, ...body);
+        head.addEventListener("click",()=>{
+          openTool = openTool === id ? "" : id;
+          root.querySelectorAll(".eliza-accordion").forEach((a)=>{
+            const b=a.querySelector(".eliza-accordion-head"), c=a.querySelector(".eliza-accordion-body");
+            const yes=a===article && openTool===id;
+            if(b)b.setAttribute("aria-expanded",yes?"true":"false");
+            if(c)c.style.display=yes?"":"none";
+          });
+        });
+        article.append(head,content); return article;
+      };
 
       // 1) guardado automático
       const autoOn = h("input", { type: "checkbox", checked: !!E.auto.on });
@@ -2135,7 +2267,7 @@
         C.setupAuto(); paintAuto();
         if (E.auto.on && bridge.hasFolder()) { say("Guardado automático activado. Revisando estados…"); bridge.listStatuses(); }
       });
-      const tAuto = tool("💾 Guardado automático", "Copia los estados nuevos al archivo sin que toques nada.",
+      const tAuto = tool("auto", "💾 Guardado automático", "Copia los estados nuevos al archivo sin que toques nada.",
         h("label", { class: "chk" }, autoOn, h("span", null, "Guardar estados nuevos automáticamente")), autoMin, autoNote, h("div", { class: "eliza-actions" }, autoNow));
 
       // 2) estadísticas
@@ -2149,7 +2281,7 @@
           stat(S.archive.length, "guardados (" + aImg + " img · " + aVid + " vídeo)"), stat(C.fmt(S.archive.reduce((a, x) => a + x.size, 0)), "espacio usado"),
           stat(E.fav.filter((f) => S.archive.some((x) => x.name === f)).length, "favoritos"), stat(S.statuses.filter((x) => C.isToday(x.modified)).length, "estados de hoy"));
       };
-      const tStats = tool("📊 Estadísticas", "Un vistazo a tus estados y a tu archivo.", statsBox);
+      const tStats = tool("stats", "📊 Estadísticas", "Un vistazo a tus estados y a tu archivo.", statsBox);
 
       // 3) limpieza de archivo antiguo
       const daysSel = C.selectEl([["7", "más de 7 días"], ["15", "más de 15 días"], ["30", "más de 30 días"], ["60", "más de 60 días"], ["90", "más de 90 días"]], "30", () => paintClean());
@@ -2161,7 +2293,7 @@
         say("Borrando " + names.length + " archivos antiguos…"); names.forEach((n) => bridge.deleteArchive(n));
       });
       const paintClean = () => { const n = oldItems().length; cleanInfo.textContent = n ? n + " guardados coinciden (los favoritos ⭐ se conservan)." : "No hay guardados tan antiguos."; cleanBtn.style.display = n ? "" : "none"; cleanCtl.refresh(); };
-      const tClean = tool("🧹 Limpieza del archivo", "Borra copias viejas para liberar espacio. Los favoritos no se tocan.", daysSel, cleanInfo, h("div", { class: "eliza-actions" }, cleanBtn));
+      const tClean = tool("clean", "🧹 Limpieza del archivo", "Borra copias viejas para liberar espacio. Los favoritos no se tocan.", daysSel, cleanInfo, h("div", { class: "eliza-actions" }, cleanBtn));
 
       // 4) copia de ajustes
       const ta = h("textarea", { placeholder: "Aquí aparecen tus ajustes. Pega aquí unos ajustes para aplicarlos.", spellcheck: false });
@@ -2177,7 +2309,7 @@
         if (!obj || typeof obj !== "object") { cfgNote.textContent = "Ajustes no válidos."; return; }
         C.replaceEliza(obj); C.onSettings(); cfgNote.textContent = "Ajustes aplicados.";
       } });
-      const tCfg = tool("📦 Copia de ajustes", "Guarda o pasa tu personalización (nombre, foto, tonos, marca de agua, favoritos) a otro dispositivo.", ta, h("div", { class: "eliza-actions" }, showCfg, copyCfg, applyCfg), cfgNote);
+      const tCfg = tool("cfg", "📦 Copia de ajustes", "Guarda o pasa tu personalización (nombre, foto, tonos, marca de agua, favoritos) a otro dispositivo.", ta, h("div", { class: "eliza-actions" }, showCfg, copyCfg, applyCfg), cfgNote);
 
       // 5) diagnóstico del puente nativo
       const diagBox = h("div", { class: "eliza-diag" });
@@ -2186,23 +2318,26 @@
         const miss = NEED.filter((n) => !has(n));
         diagBox.replaceChildren(h("div", { class: miss.length ? "bad" : "ok", textContent: miss.length ? "Faltan " + miss.length + " funciones nativas: actualiza la APK." : "✔ Puente nativo completo (" + NEED.length + " funciones)" }),
           ...NEED.map((n) => h("div", { class: has(n) ? "ok" : "bad", textContent: (has(n) ? "✔ " : "✘ ") + n })),
-          h("div", { class: window.DcpiServer && typeof window.DcpiServer.request === "function" ? "ok" : "bad", textContent: (window.DcpiServer && typeof window.DcpiServer.request === "function" ? "✔ " : "✘ ") + "DcpiServer (estado, mantenimiento y versiones)" }),
           h("div", { class: "muted", textContent: "Módulos cargados: " + C.registry().join(", ") }));
       };
-      const tDiag = tool("🩺 Diagnóstico del puente", "Comprueba que la app y la interfaz hablan el mismo idioma.", diagBox);
+      const tDiag = tool("diag", "🩺 Diagnóstico del puente", "Comprueba que la app y la interfaz hablan el mismo idioma.", diagBox);
 
       // 6) atajos y restablecer
       const reset = h("button", { class: "sec" });
       C.twoStep(reset, "Restablecer ElizaWA", "¿Seguro? Se borran tus ajustes", () => { C.replaceEliza({}); C.onSettings(); cfgNote.textContent = "Ajustes restablecidos."; });
-      const tMisc = tool("⚙️ Atajos", "Acciones rápidas de mantenimiento.",
+      const tMisc = tool("misc", "⚙️ Atajos", "Acciones rápidas de mantenimiento.",
         h("div", { class: "eliza-actions" },
           h("button", { class: "sec", textContent: "Releer estados", onclick: () => { say("Leyendo estados…"); bridge.listStatuses(); } }),
           h("button", { class: "sec", textContent: "Cambiar carpeta", onclick: () => bridge.pickFolder() }),
           h("button", { class: "sec", textContent: "🖼 Todo el archivo → galería", onclick: () => C.galleryMany(S.archive) }), reset));
 
+      const navSelect = C.selectEl([["top","Pestañas arriba"],["bottom","Pestañas abajo"],["menu","Panel de tres puntos"]], E.ui.nav, (v)=>{E.ui.nav=v;C.saveEliza();applyNavLayout();});
+      const tNav = tool("nav", "▦ Barra de navegación", "Elige cómo mostrar las pestañas de la aplicación.", navSelect);
+
       const all = () => { paintAuto(); paintStats(); paintClean(); paintDiag(); };
       return {
-        el: h("div", null, h("div", { class: "muted", textContent: "ElizaWA Tools · herramientas del módulo. Aquí se suman las funciones avanzadas." }), tAuto, tStats, tClean, tCfg, tDiag, tMisc),
+        el: h("div", null, h("div", { class: "muted", textContent: "ElizaWA Tools · herramientas del módulo. Aquí se suman las funciones avanzadas." }), tAuto, tStats, tClean, tCfg, tDiag, tMisc, tNav,
+          h("article",{class:"eliza-tool dcpi-notice"},h("h5",{textContent:"TikTok Web · próximamente"}),h("p",{textContent:"Se viene un proyecto conjunto con WhatsApp Web para ampliar las herramientas de ElizaWA."}))),
         show: all, onStatuses: () => { paintStats(); }, onArchive: () => { paintStats(); paintClean(); }, onSettings: all,
       };
     }
@@ -2269,9 +2404,27 @@
       function wmChanged() { E.wm.on = wmOn.checked; E.wm.text = wmText.value; E.wm.pos = wmPos.value; E.wm.tam = clampN(wmTam.value, 4, 10, 6); E.wm.op = clampN(wmOp.value / 100, 0.4, 1, 1); C.saveEliza(); drawPreview(); }
       wmOn.addEventListener("change", wmChanged); wmText.addEventListener("input", wmChanged); wmTam.addEventListener("input", wmChanged); wmOp.addEventListener("input", wmChanged);
 
+      const U = E.ui;
+      const glassStyle = C.selectEl([["soft","Glass suave"],["clear","Glass transparente"],["crystal","Glass cristalino"]], U.glass, (v)=>{U.glass=v;C.saveEliza();WAAS.eliza.applyAnime();});
+      const accentIn = h("input",{type:"color",value:U.accent});
+      const accent2In = h("input",{type:"color",value:U.accent2});
+      const wallpaperIn = h("input",{type:"text",value:U.wallpaper,placeholder:"URL HTTPS directa de imagen o vídeo"});
+      const wallpaperKind = C.selectEl([["image","Imagen"],["video","Vídeo MP4/WebM"]],U.wallpaperKind,(v)=>{U.wallpaperKind=v;C.saveEliza();WAAS.eliza.applyAnime();});
+      const wallpaperSound = h("input",{type:"checkbox",checked:U.wallpaperSound});
+      const bannerUrl = h("input",{type:"text",value:U.bannerUrl,placeholder:"URL HTTPS de banner"});
+      const bannerKind = C.selectEl([["image","Banner estático"],["video","Banner animado (vídeo)"]],U.bannerKind,(v)=>{U.bannerKind=v;C.saveEliza();renderPromoBanner();});
+      const bannerSound = h("input",{type:"checkbox",checked:U.bannerSound});
+      bannerUrl.addEventListener("change",()=>{U.bannerUrl=bannerUrl.value.trim().startsWith("https://")?bannerUrl.value.trim():"";C.saveEliza();renderPromoBanner();});
+      bannerSound.addEventListener("change",()=>{U.bannerSound=bannerSound.checked;C.saveEliza();renderPromoBanner();});
+      accentIn.addEventListener("input",()=>{U.accent=accentIn.value;C.saveEliza();WAAS.eliza.applyAnime();C.applyElizaTheme();});
+      accent2In.addEventListener("input",()=>{U.accent2=accent2In.value;C.saveEliza();WAAS.eliza.applyAnime();C.applyElizaTheme();});
+      wallpaperIn.addEventListener("change",()=>{U.wallpaper=wallpaperIn.value.trim().startsWith("https://")?wallpaperIn.value.trim():"";C.saveEliza();WAAS.eliza.applyAnime();});
+      wallpaperSound.addEventListener("change",()=>{U.wallpaperSound=wallpaperSound.checked;C.saveEliza();WAAS.eliza.applyAnime();});
       const sync = () => {
         nameIn.value = E.nombre; dedIn.value = E.dedicatoria; dateIn.value = E.aniversario;
         wmOn.checked = !!E.wm.on; wmText.value = E.wm.text; wmPos.value = E.wm.pos; wmTam.value = E.wm.tam; wmOp.value = Math.round(E.wm.op * 100);
+        wallpaperIn.value=U.wallpaper; wallpaperSound.checked=U.wallpaperSound;
+        bannerUrl.value=U.bannerUrl; bannerSound.checked=U.bannerSound;
         paintTone(); paintAvatar(); drawPreview();
       };
       sync();
@@ -2282,6 +2435,9 @@
           sec("💙 Encabezado", h("div", { class: "eliza-emojis" }, emojiBtns), field("Otro emoji", emojiIn), h("div", { class: "eliza-actions" }, pickPhoto, noPhoto), fileIn, photoNote),
           sec("✍️ Textos", field("Nombre", nameIn), field("Dedicatoria", dedIn), h("div", { class: "eliza-actions" }, frases), field("Fecha especial (cuenta los días juntos)", dateIn)),
           sec("🎨 Tono de azul", h("div", { class: "eliza-tones" }, toneBtns)),
+          sec("🧊 Estilos Glass", field("Tipo de cristal",glassStyle),field("Color principal",accentIn),field("Color secundario",accent2In)),
+          sec("🌌 Wallpapers",field("URL HTTPS de fondo",wallpaperIn),field("Tipo de fondo",wallpaperKind),h("label",{class:"chk"},wallpaperSound,h("span",null,"Permitir sonido del vídeo"))),
+          sec("▰ Banners",field("URL HTTPS del banner",bannerUrl),field("Tipo",bannerKind),h("label",{class:"chk"},bannerSound,h("span",null,"Permitir sonido del banner"))),
           sec("💧 Marca de agua",
             h("label", { class: "chk" }, wmOn, h("span", null, "Poner marca de agua en los stickers que cree (opcional).")),
             field("Texto de la marca", wmText), field("Posición", wmPos), h("div", { class: "muted", textContent: "Color" }), h("div", { class: "eliza-tones" }, wmColors),
@@ -2291,18 +2447,16 @@
     }
 
     // ============================================================ DCPI SERVER · interfaz
-    const dcpiIn = (ms) => { if (ms == null) return "—"; const d = ms - Date.now(); if (d <= 0) return "en breve"; const m = Math.round(d / 60000); if (m < 60) return "en ≈ " + m + " min"; return "en ≈ " + Math.round(m / 60) + " h"; };
-    const dcpiConnClass = (s) => (s.phase === "syncing" ? "syncing" : s.conn);
-
-    // ------------------------------------------------------------ app «🛰 Servidor» del teléfono ElizaWA
     // ============================================================ ANIME · capas de fondo con transición suave
     // Los fondos son recursos de la propia app (SVG incluidos en anime.js). Solo se dibuja dentro del panel de ElizaWA
     // (shadow DOM): no se toca el DOM, los estilos ni los datos de WhatsApp Web.
-    let animeLayers = null, animeIdx = 0, animeToken = 0, animeCurrent = null;
+    let animeLayers = null, animeIdx = 0, animeToken = 0, animeCurrent = null, animeVideo = null;
     const hexRgba = (hex, a) => { const m = /^#([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return "rgba(124,208,255," + a + ")"; const n = parseInt(m[1], 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"; };
 
     function mountAnime(overlayEl) {
       const a = h("div", { class: "anime-layer", "aria-hidden": "true" }), b = h("div", { class: "anime-layer", "aria-hidden": "true" });
+      animeVideo = h("video", { class:"anime-video", playsInline:true, loop:true, muted:true, controls:true, preload:"metadata" });
+      overlayEl.insertBefore(animeVideo, overlayEl.firstChild);
       overlayEl.insertBefore(b, overlayEl.firstChild); overlayEl.insertBefore(a, overlayEl.firstChild);
       animeLayers = [a, b];
       WAAS.eliza.applyAnime = applyAnime;
@@ -2314,21 +2468,44 @@
       const A = WAAS.anime, cfg = elizaState.anime, tok = ++animeToken;
       const ov = root.querySelector(".overlay"), pn = root.querySelector(".panel");
       if (!ov || !pn || !animeLayers || !cfg) return;
-      const fondo = A && cfg.fondo !== "original" ? A.get(cfg.fondo) : null;
+      const uiCfg = elizaState.ui || {};
+      const tabId = G.forms[active] && G.forms[active].id;
+      const tabWall = tabId && uiCfg.tabs && uiCfg.tabs[tabId];
+      const customUrl = tabWall && tabWall.url ? tabWall.url : uiCfg.wallpaper;
+      const customKind = tabWall && tabWall.url ? tabWall.kind : uiCfg.wallpaperKind;
+      const wallFit = tabWall && tabWall.url ? tabWall.fit : uiCfg.wallpaperFit;
+      const wallPos = tabWall && tabWall.url ? tabWall.pos : uiCfg.wallpaperPos;
+      const fondo = customUrl ? null : (A && cfg.fondo !== "original" ? A.get(cfg.fondo) : null);
+      const custom = !!customUrl;
       ov.style.setProperty("--anime-op", String(cfg.intensidad / 100));
       ov.style.setProperty("--anime-blur", cfg.blur + "px");
-      if (fondo) ov.classList.add("anime-fade");
-      ov.classList.toggle("anime-on", !!fondo); pn.classList.toggle("anime-on", !!fondo); pn.classList.toggle("anime-glass", !!fondo && cfg.cristal !== false);
-      if (!fondo) { animeLayers.forEach((l) => l.classList.remove("on")); animeCurrent = null; return; }
-      ov.style.setProperty("--anime-accent", fondo.acento); ov.style.setProperty("--anime-glow", hexRgba(fondo.acento, 0.4));
-      if (animeCurrent === fondo.id) return; // mismo fondo: solo cambió intensidad/cristal/desenfoque
-      const url = A.uri(fondo.id);
+      ov.style.setProperty("--glass-accent", uiCfg.accent || "#28a8ff");
+      ov.style.setProperty("--glass-accent2", uiCfg.accent2 || "#a855f7");
+      ov.classList.add("anime-fade");
+      ov.classList.toggle("anime-on", !!fondo || custom); pn.classList.toggle("anime-on", !!fondo || custom);
+      pn.classList.toggle("anime-glass", cfg.cristal !== false);
+      pn.classList.toggle("glass-clear", uiCfg.glass === "clear");
+      pn.classList.toggle("glass-crystal", uiCfg.glass === "crystal");
+      if (!fondo && !custom) { animeLayers.forEach((l) => l.classList.remove("on")); if (animeVideo) { animeVideo.pause(); animeVideo.removeAttribute("src"); animeVideo.style.display="none"; } animeCurrent = null; return; }
+      const accent = fondo ? fondo.acento : (uiCfg.accent || "#28a8ff");
+      ov.style.setProperty("--anime-accent", accent); ov.style.setProperty("--anime-glow", hexRgba(accent, 0.4));
+      const key = custom ? "custom:" + customKind + ":" + customUrl + ":" + uiCfg.wallpaperSound : fondo.id;
+      if (animeCurrent === key) return;
+      if (custom && customKind === "video") {
+        animeLayers.forEach((l) => l.classList.remove("on"));
+        animeVideo.style.display = "block"; animeVideo.style.objectFit = wallFit || "cover"; animeVideo.style.objectPosition = wallPos || "50% 50%"; animeVideo.src = customUrl;
+        animeVideo.muted = !uiCfg.wallpaperSound;
+        animeVideo.play().catch(() => { animeVideo.muted = true; });
+        animeCurrent = key; return;
+      }
+      if (animeVideo) { animeVideo.pause(); animeVideo.removeAttribute("src"); animeVideo.style.display="none"; }
+      const url = customUrl || A.uri(fondo.id);
       try { const im = new Image(); im.src = url; if (im.decode) await im.decode(); } catch (_) { /* si no decodifica, el navegador lo pintará igualmente */ }
       if (tok !== animeToken) return; // el usuario cambió otra vez mientras cargaba
       const next = animeLayers[1 - animeIdx], prev = animeLayers[animeIdx];
-      next.style.backgroundImage = "linear-gradient(rgba(4,6,18,.26),rgba(4,6,18,.26)),url(\"" + url + "\")"; next.style.backgroundPosition = "center " + fondo.fy + "%";
+      next.style.backgroundImage = "linear-gradient(rgba(4,6,18,.26),rgba(4,6,18,.26)),url(\"" + url + "\")"; next.style.backgroundSize = custom ? (wallFit === "fill" ? "100% 100%" : wallFit) : "cover"; next.style.backgroundPosition = custom ? (wallPos || "50% 50%") : ("center " + (fondo ? fondo.fy : 50) + "%");
       next.classList.add("on"); prev.classList.remove("on");
-      animeIdx = 1 - animeIdx; animeCurrent = fondo.id;
+      animeIdx = 1 - animeIdx; animeCurrent = key;
     }
 
     // ------------------------------------------------------------ app «⚙️ Ajustes»: Personalización Anime
@@ -2337,7 +2514,7 @@
       const A = WAAS.anime;
       const card = (title, ...body) => h("article", { class: "eliza-tool" }, h("h4", { textContent: title }), ...body);
       const row = (k, v, cls) => h("div", { class: "dcpi-row" }, h("span", { class: "muted", textContent: k }), h("span", { class: cls || "", textContent: v }));
-      const animeBox = h("div"), wrap = h("div", null, animeBox);
+      const animeBox = h("div"), uiBox = h("div"), wrap = h("div", null, animeBox, uiBox);
       let cat = (A && A.get(E.anime.fondo) && A.get(E.anime.fondo).cat) || "femenino";
 
       function paintAnime() {
@@ -2369,8 +2546,37 @@
           h("div", { class: "muted", textContent: "Ilustraciones originales en estilo anime incluidas en la app. Solo cambian el aspecto del panel de ElizaWA: tus chats y datos de WhatsApp no se tocan." }));
       }
 
+      function paintUi() {
+        const U = E.ui;
+        const nav = C.selectEl([["top","Pestañas arriba"],["bottom","Pestañas abajo"],["menu","Panel de tres puntos"]], U.nav, (v) => { U.nav=v; C.saveEliza(); applyNavLayout(); });
+        const glass = C.selectEl([["soft","Glass suave"],["clear","Glass transparente"],["crystal","Glass cristalino"]], U.glass, (v) => { U.glass=v; C.saveEliza(); applyAnime(); });
+        const url = h("input", {type:"text", value:U.wallpaper, placeholder:"URL HTTPS directa de imagen o MP4"});
+        const kind = C.selectEl([["image","Imagen"],["video","Vídeo MP4/WebM"]], U.wallpaperKind, (v)=>{U.wallpaperKind=v;C.saveEliza();applyAnime();});
+        const fit = C.selectEl([["cover","Cubrir pantalla"],["contain","Mostrar completa"],["fill","Estirar"]], U.wallpaperFit || "cover", (v)=>{U.wallpaperFit=v;C.saveEliza();animeCurrent=null;applyAnime();});
+        const pos = C.selectEl([["50% 50%","Centro"],["50% 0%","Arriba"],["50% 100%","Abajo"],["0% 50%","Izquierda"],["100% 50%","Derecha"],["25% 25%","Arriba izquierda"],["75% 25%","Arriba derecha"],["25% 75%","Abajo izquierda"],["75% 75%","Abajo derecha"]], U.wallpaperPos || "50% 50%", (v)=>{U.wallpaperPos=v;C.saveEliza();animeCurrent=null;applyAnime();});
+        const sound = h("input", {type:"checkbox",checked:U.wallpaperSound});
+        sound.addEventListener("change",()=>{U.wallpaperSound=sound.checked;C.saveEliza();applyAnime();});
+        const tabSelect = C.selectEl(G.forms.map(f=>[f.id,f.title]), G.forms[active].id, ()=>paintTab());
+        const tabUrl = h("input",{type:"text",placeholder:"URL HTTPS propia para esta pestaña"});
+        const tabKind = C.selectEl([["image","Imagen"],["video","Vídeo MP4/WebM"]],"image",()=>saveTab());
+        const tabFit = C.selectEl([["cover","Cubrir"],["contain","Completa"],["fill","Estirar"]],"cover",()=>saveTab());
+        const tabPos = C.selectEl([["50% 50%","Centro"],["50% 0%","Arriba"],["50% 100%","Abajo"],["0% 50%","Izquierda"],["100% 50%","Derecha"]],"50% 50%",()=>saveTab());
+        function paintTab(){const v=U.tabs[tabSelect.value]||{};tabUrl.value=v.url||"";tabKind.value=v.kind||"image";tabFit.value=v.fit||"cover";tabPos.value=v.pos||"50% 50%";}
+        function saveTab(){U.tabs[tabSelect.value]={url:tabUrl.value.trim().startsWith("https://")?tabUrl.value.trim():"",kind:tabKind.value,fit:tabFit.value,pos:tabPos.value};C.saveEliza();animeCurrent=null;applyAnime();}
+        tabUrl.addEventListener("change",saveTab); tabSelect.addEventListener("change",paintTab); paintTab();
+        const accent = h("input", {type:"color", value:U.accent});
+        const accent2 = h("input", {type:"color", value:U.accent2});
+        url.addEventListener("change",()=>{U.wallpaper=url.value.trim().startsWith("https://")?url.value.trim():"";C.saveEliza();applyAnime();});
+        accent.addEventListener("input",()=>{U.accent=accent.value;C.saveEliza();applyElizaTheme();applyAnime();});
+        accent2.addEventListener("input",()=>{U.accent2=accent2.value;C.saveEliza();applyElizaTheme();applyAnime();});
+        return card("Interfaz y efectos Glass", field("Barra de navegación",nav), field("Estilo Glass",glass), field("Wallpaper global (URL HTTPS)",url), field("Tipo de wallpaper",kind), field("Encuadre global",fit), field("Posición global",pos),
+          h("label",{class:"chk"},sound,h("span",null,"Intentar reproducir sonido del fondo (el navegador puede exigir interacción)")),
+          field("Color principal",accent), field("Color secundario",accent2), h("hr"),
+          field("Personalizar fondo de pestaña",tabSelect),field("URL propia",tabUrl),field("Tipo de fondo",tabKind),field("Encuadre de pestaña",tabFit),field("Posición de pestaña",tabPos),
+          h("div",{class:"muted",textContent:"Se necesita una URL HTTPS directa de imagen o MP4/WebM. Los enlaces compartidos de TikTok no son necesariamente reproducibles como archivo directo."}));
+      }
       function renderAnime() { animeBox.replaceChildren(paintAnime()); }   // los deslizadores solo se redibujan cuando cambia el fondo o la categoría
-      function render() { renderAnime(); }
+      function render() { renderAnime(); uiBox.replaceChildren(paintUi()); }
       render();
       return { el: h("div", null, wrap), show: render, onSettings: () => { cat = (A && A.get(E.anime.fondo) && A.get(E.anime.fondo).cat) || cat; render(); } };
     }
@@ -2387,13 +2593,26 @@
     }
     const TAB_KEY = "waas-pestana";
     let active = Math.max(0, G.forms.findIndex((f) => f.id === store.get(TAB_KEY, "video")));
-    const tabBtns = G.forms.map((f, i) => h("button", { textContent: f.title, onclick: () => selectTab(i) }));
+    const tabBtns = G.forms.map((f, i) => h("button", { class: "waas-tab", type: "button", title: f.title, "aria-label": "Abrir " + f.title, onclick: () => { selectTab(i); navMenu.style.display = "none"; } }, h("span", { class: "waas-tab-label", textContent: f.title }), h("span", { class: "waas-tab-arrow", "aria-hidden": "true", textContent: "⌄" })));
+    const navMenuBtns = G.forms.map((f, i) => h("button", { class: "sec", textContent: f.title, onclick: () => { selectTab(i); navMenu.style.display = "none"; } }));
+    const navMenu = h("div", { class: "tab-menu-panel", style: "display:none" }, ...navMenuBtns);
+    const navToggle = h("button", { class: "tab-menu-toggle", type: "button", textContent: "⋯", title: "Abrir pestañas", onclick: () => { navMenu.style.display = navMenu.style.display === "none" ? "grid" : "none"; } });
+    const tabsNav = h("nav", { class: "tabs" }, tabBtns);
+    function applyNavLayout() {
+      const mode = elizaState.ui.nav;
+      tabsNav.style.display = mode === "menu" ? "none" : "flex";
+      navToggle.style.display = mode === "menu" ? "inline-flex" : "none";
+      navMenu.style.display = "none";
+      panel.classList.toggle("tabs-bottom", mode === "bottom");
+      panel.classList.toggle("tabs-menu", mode === "menu");
+    }
     function selectTab(i) {
       if (G.busy) return;
       active = i;
       store.set(TAB_KEY, G.forms[i].id);
       G.forms.forEach((f, j) => f.show(j === i));
       applyElizaTheme();
+      if (WAAS.eliza.applyAnime) WAAS.eliza.applyAnime();
       G.refreshTabs();
       G.forms[i].refresh();
       log("info", "ui:pestana", { pestana: G.forms[i].id });
@@ -2408,17 +2627,30 @@
         h("button", { class: "sec", textContent: "Ver registro completo", onclick: () => window.postMessage({ __waas: "openLog" }, location.origin) })),
       logBox);
 
+    const promoBanner = h("div",{class:"promo-banner",style:"display:none"});
+    function renderPromoBanner(){
+      promoBanner.replaceChildren();
+      const U=elizaState.ui;
+      if(!U.bannerUrl){promoBanner.style.display="none";return;}
+      promoBanner.style.display="";
+      if(U.bannerKind==="video"){
+        const v=h("video",{src:U.bannerUrl,playsInline:true,loop:true,autoplay:true,muted:!U.bannerSound,controls:true});
+        v.play().catch(()=>{v.muted=true;}); promoBanner.append(v);
+      } else promoBanner.append(h("img",{src:U.bannerUrl,alt:"Banner ElizaWA"}));
+    }
     const closeBtn = h("button", { class: "close", title: "Cerrar", textContent: "×" });
     const panel = h("div", { class: "panel" },
       h("header", null, h("div", null, h("h2", null, "Stickers con sonido"), h("div", { class: "muted" }, "Versión " + WAAS.VERSION + " · todo se procesa en tu navegador · máximo 1 MB por sticker")),
         h("div", { class: "hdr-r" },
           h("a", { class: "kofi", href: "https://ko-fi.com/shirtep", target: "_blank", rel: "noopener", title: "La extensión es gratis. Si te sirve, puedes apoyar el proyecto en Ko-fi.", textContent: "☕ Apoyar" }),
           closeBtn)),
-      h("nav", { class: "tabs" }, tabBtns),
+      promoBanner, tabsNav, navToggle, navMenu,
       G.forms.map((f) => f.el), tools);
     const overlay = h("div", { class: "overlay", style: "display:none" }, panel);
     root.append(overlay);
     mountAnime(overlay); // fondos anime: capas dentro del panel de ElizaWA (no tocan WhatsApp Web)
+    applyNavLayout();
+    renderPromoBanner();
 
     const showEntry = (e) => {
       logBox.append(h("div", { class: e.level === "error" ? "e" : e.level === "warn" ? "w" : "" },

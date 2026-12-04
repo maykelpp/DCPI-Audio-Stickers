@@ -48,7 +48,7 @@
     '#__waas_fab{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:2147483646;width:56px;height:56px;',
     'min-width:48px;min-height:48px;padding:0;border:2px solid #39ff14;border-radius:50%;background:#050806;color:#fff;',
     'font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;',
-    'box-shadow:0 0 0 1px rgba(57,255,20,.25),0 0 18px rgba(57,255,20,.45),0 4px 14px rgba(0,0,0,.6);touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
+    'box-shadow:0 0 0 1px rgba(57,255,20,.25),0 0 18px rgba(57,255,20,.45),0 4px 14px rgba(0,0,0,.6);touch-action:none;-webkit-tap-highlight-color:transparent}',
     '#__waas_fab:active{background:#0d130f;box-shadow:0 0 26px rgba(57,255,20,.7)}',
     '[id^="waas" i]:not(#__waas_fab),[class*="waas" i]:not(#__waas_fab){max-width:100vw!important;box-sizing:border-box}',
     '[id^="waas" i]:not(#__waas_fab){max-height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
@@ -284,7 +284,40 @@
         b.id = '__waas_fab'; b.type = 'button';
         b.setAttribute('aria-label', 'Stickers con sonido');
         b.textContent = '\uD83D\uDD0A';
+        // El botón flotante se puede arrastrar y recuerda su posición en el dispositivo.
+        var moved = false, startX = 0, startY = 0, baseX = 0, baseY = 0;
+        try {
+          var saved = JSON.parse(localStorage.getItem('waas-fab-position') || 'null');
+          if (saved && isFinite(saved.x) && isFinite(saved.y)) {
+            b.style.left = Math.max(0, Math.min(innerWidth - 56, saved.x)) + 'px';
+            b.style.top = Math.max(0, Math.min(innerHeight - 56, saved.y)) + 'px';
+            b.style.right = 'auto'; b.style.bottom = 'auto';
+          }
+        } catch (_) {}
+        b.addEventListener('pointerdown', function (ev) {
+          if (ev.button !== undefined && ev.button !== 0) return;
+          moved = false; startX = ev.clientX; startY = ev.clientY;
+          var rect = b.getBoundingClientRect(); baseX = rect.left; baseY = rect.top;
+          try { b.setPointerCapture(ev.pointerId); } catch (_) {}
+        });
+        b.addEventListener('pointermove', function (ev) {
+          if (!b.hasPointerCapture || !b.hasPointerCapture(ev.pointerId)) return;
+          var dx = ev.clientX - startX, dy = ev.clientY - startY;
+          if (Math.abs(dx) + Math.abs(dy) > 7) moved = true;
+          if (!moved) return;
+          var x = Math.max(0, Math.min(innerWidth - 56, baseX + dx));
+          var y = Math.max(0, Math.min(innerHeight - 56, baseY + dy));
+          b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.right = 'auto'; b.style.bottom = 'auto';
+        });
+        b.addEventListener('pointerup', function (ev) {
+          if (moved) {
+            var rect = b.getBoundingClientRect();
+            try { localStorage.setItem('waas-fab-position', JSON.stringify({x:rect.left,y:rect.top})); } catch (_) {}
+            ev.preventDefault(); ev.stopPropagation();
+          }
+        });
         b.addEventListener('click', function (ev) {
+          if (moved) { moved = false; ev.preventDefault(); ev.stopPropagation(); return; }
           // El FAB debe abrir el panel directamente. postMessage queda como respaldo.
           // Detener la propagación evita que WhatsApp capture el toque.
           try { ev.preventDefault(); ev.stopPropagation(); } catch (_) {}
