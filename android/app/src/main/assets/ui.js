@@ -2363,7 +2363,7 @@
       const A = WAAS.anime;
       const card = (title, ...body) => h("article", { class: "eliza-tool" }, h("h4", { textContent: title }), ...body);
       const row = (k, v, cls) => h("div", { class: "dcpi-row" }, h("span", { class: "muted", textContent: k }), h("span", { class: cls || "", textContent: v }));
-      const animeBox = h("div"), wrap = h("div", null, animeBox);
+      const animeBox = h("div"), uiBox = h("div"), wrap = h("div", null, animeBox, uiBox);
       let cat = (A && A.get(E.anime.fondo) && A.get(E.anime.fondo).cat) || "femenino";
 
       function paintAnime() {
@@ -2395,8 +2395,21 @@
           h("div", { class: "muted", textContent: "Ilustraciones originales en estilo anime incluidas en la app. Solo cambian el aspecto del panel de ElizaWA: tus chats y datos de WhatsApp no se tocan." }));
       }
 
+      function paintUi() {
+        const U = E.ui;
+        const nav = C.selectEl([["top","Pestañas arriba"],["bottom","Pestañas abajo"],["menu","Panel de tres puntos"]], U.nav, (v) => { U.nav=v; C.saveEliza(); applyNavLayout(); });
+        const glass = C.selectEl([["soft","Glass suave"],["clear","Glass transparente"],["crystal","Glass cristalino"]], U.glass, (v) => { U.glass=v; C.saveEliza(); applyAnime(); });
+        const url = h("input", {type:"text", value:U.wallpaper, placeholder:"URL HTTPS directa de imagen o MP4"});
+        const accent = h("input", {type:"color", value:U.accent});
+        const accent2 = h("input", {type:"color", value:U.accent2});
+        url.addEventListener("change",()=>{U.wallpaper=url.value.trim().startsWith("https://")?url.value.trim():"";C.saveEliza();applyAnime();});
+        accent.addEventListener("input",()=>{U.accent=accent.value;C.saveEliza();applyElizaTheme();applyAnime();});
+        accent2.addEventListener("input",()=>{U.accent2=accent2.value;C.saveEliza();applyElizaTheme();applyAnime();});
+        return card("Interfaz y efectos Glass", field("Barra de navegación",nav), field("Estilo Glass",glass), field("Wallpaper global (URL HTTPS)",url), field("Color principal",accent), field("Color secundario",accent2),
+          h("div",{class:"muted",textContent:"Se admite URL directa de imagen o vídeo. Un enlace compartido de TikTok no garantiza reproducción directa; la importación local y los fondos por pestaña quedan para la siguiente etapa."}));
+      }
       function renderAnime() { animeBox.replaceChildren(paintAnime()); }   // los deslizadores solo se redibujan cuando cambia el fondo o la categoría
-      function render() { renderAnime(); }
+      function render() { renderAnime(); uiBox.replaceChildren(paintUi()); }
       render();
       return { el: h("div", null, wrap), show: render, onSettings: () => { cat = (A && A.get(E.anime.fondo) && A.get(E.anime.fondo).cat) || cat; render(); } };
     }
