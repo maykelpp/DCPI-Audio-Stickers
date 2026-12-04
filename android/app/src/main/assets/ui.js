@@ -458,26 +458,6 @@
     list: () => ELIZA_MODULES.map((m) => m.id),
   };
 
-  // Comunicado sobre el FUTURO del servidor (texto local; no depende del servidor). Mientras la cancelación no esté confirmada
-  // NO se anuncia como hecha ni se inventa ninguna fecha. Cuando haya una fecha oficial se actualiza AQUÍ (y solo aquí).
-  const SERVER_NOTICE = Object.freeze({
-    id: "futuro-servidor-1",
-    titulo: "Aviso sobre el futuro del servidor",
-    parrafos: Object.freeze([
-      "El servidor de DCPI continúa funcionando con normalidad por ahora.",
-      "Estamos considerando cancelar el servidor del proyecto. No ocurrirá de inmediato: se estima que faltan aproximadamente siete meses.",
-      "Esta versión de ElizaWA está prevista como la última versión con soporte del servidor.",
-      "Después de una eventual cancelación, la aplicación seguirá disponible con las funciones que puedan funcionar de forma local en tu dispositivo, como crear stickers con audio, el archivo de estados y los fondos. Algunas funciones que dependan del servidor podrían dejar de estar disponibles. Hoy, lo único que consulta el servidor es el estado de mantenimiento y las versiones.",
-      "La fecha definitiva se comunicará oficialmente cuando esté confirmada. Hasta entonces no hay ninguna fecha confirmada.",
-    ]),
-    resumen: Object.freeze([
-      ["Cancelación", "No confirmada (en estudio)"],
-      ["Plazo estimado", "Aproximadamente siete meses"],
-      ["Esta versión", "Prevista como la última con soporte del servidor"],
-      ["Fecha definitiva", "Se comunicará oficialmente"],
-    ]),
-  });
-
   // Dibuja la marca sobre un lienzo (2D u OffscreenCanvas). Convert.js la llama en cada cuadro del sticker.
   function drawWatermark(ctx, w, hgt, force) {
     const wm = elizaState.wm;
@@ -1569,12 +1549,11 @@
     }
 
     // ============================================================ ElizaWA · sistema de módulos
-    let dcpiLocked = false; // true mientras se muestra la pantalla de mantenimiento / actualización obligatoria
     // Aplica el tema azul (y el tono elegido) solo mientras la pestaña ElizaWA está activa.
     function applyElizaTheme() {
       const panelEl = root.querySelector(".panel");
       if (!panelEl) return;
-      const on = (!!G.forms[active] && G.forms[active].id === "elizawa") || dcpiLocked; // las pantallas de DCPI SERVER usan siempre el tema azul
+      const on = !!G.forms[active] && G.forms[active].id === "elizawa";
       panelEl.classList.toggle("elizawa-blue", on);
       for (const k of Object.keys(ELIZA_TONES)) panelEl.classList.toggle("tone-" + k, on && elizaState.tono === k);
     }
@@ -1585,7 +1564,6 @@
       WAAS.eliza.register({ id: "estados", icon: "📥", title: "Estados", order: 10, build: moduloEstados });
       WAAS.eliza.register({ id: "archivo", icon: "🗂", title: "Archivo", order: 20, build: moduloArchivo });
       WAAS.eliza.register({ id: "tools", icon: "🧰", title: "ElizaWA Tools", order: 30, build: moduloTools });
-      WAAS.eliza.register({ id: "servidor", icon: "🛰", title: "Servidor", order: 35, color: ["#22d3c5", "#0a7fa8"], build: moduloServidor });
       WAAS.eliza.register({ id: "ajustes", icon: "⚙️", title: "Ajustes", order: 60, color: ["#a78bfa", "#5b6bff"], build: moduloAjustes });
       WAAS.eliza.register({ id: "estilo", icon: "🎨", title: "Estilo", order: 40, build: moduloEstilo });
     }
@@ -1940,12 +1918,6 @@
             h("div", null, h("div", { class: "eliza-widget-num", textContent: String(u) }), h("div", { class: "muted", textContent: u === 1 ? "estado nuevo sin guardar" : "estados nuevos sin guardar" })),
             u ? h("button", { class: "act", textContent: "💾 Guardar", onclick: () => C.saveMany(S.statuses.map((x) => x.id)) }) : null));
         }
-        if (WAAS.dcpi) {
-          const ds = WAAS.dcpi.getState();
-          lines.push(h("button", { class: "dcpi-chip", type: "button", title: "Abrir Servidor", onclick: () => openApp("servidor") },
-            h("span", { class: "dcpi-dot " + (ds.phase === "syncing" ? "syncing" : ds.conn) }),
-            h("span", { textContent: "DCPI Server · " + ds.connText + (ds.update.state === "available" ? " · ⬆ " + ds.update.latest : "") + (ds.maintenance.active ? " · 🛠 mantenimiento" : "") })));
-        }
         lines.push(h("div", { class: "muted", textContent: "💾 Guardado automático: " + (E.auto.on ? "activado" : "desactivado") + " · 🗂 " + S.archive.length + (S.archive.length === 1 ? " guardado" : " guardados") }));
         widget.replaceChildren(...lines);
       }
@@ -1989,7 +1961,6 @@
         if (m.inst.show) { try { m.inst.show(); } catch (e) { log("error", "elizawa:modulo-show", { id, msg: e.message }); } }
       }
       C.openApp = openApp; C.goHome = goHome; WAAS.eliza.openApp = openApp;
-      if (WAAS.dcpi) WAAS.dcpi.subscribe(() => { paintWidget(); updateBadges(); });
       renderHero();
       if (has("setAutoSave")) { try { bridge.setAutoSave(!!E.auto.on); } catch (_) { /* nada */ } }
       setupAuto();
@@ -2324,133 +2295,6 @@
     const dcpiConnClass = (s) => (s.phase === "syncing" ? "syncing" : s.conn);
 
     // ------------------------------------------------------------ app «🛰 Servidor» del teléfono ElizaWA
-    function moduloServidor(C) {
-      const { h } = C;
-      const D = WAAS.dcpi;
-      const wrap = h("div", null);
-      if (!D) return { el: h("div", null, h("p", { class: "muted", textContent: "El cliente de DCPI SERVER no se cargó (falta dcpi.js)." })) };
-      const syncBtn = h("button", { class: "act" });
-      syncBtn.addEventListener("click", async () => {
-        C.say("Comprobando DCPI Server…");
-        const s = await D.sync({ manual: true });
-        if (s.throttled) C.say("Ya se comprobó hace unos segundos. Espera un momento.");
-        else C.say(s.conn === "online" ? "DCPI Server: conectado." : "DCPI Server: " + s.connText.toLowerCase() + (s.detail ? " (" + s.detail + ")" : "."));
-      });
-      const row = (k, v, cls) => h("div", { class: "dcpi-row" }, h("span", { class: "muted", textContent: k }), h("span", { class: cls || "", textContent: v }));
-      const card = (title, ...body) => h("article", { class: "eliza-tool" }, h("h4", { textContent: title }), ...body);
-      const age = (t) => (t ? D.humanAge(Date.now() - t) : "nunca");
-      const UPD = { none: ["✔ Estás al día", "dcpi-ok"], available: ["⬆ Hay una versión nueva", "dcpi-warn"], required: ["⛔ Esta versión ya no es compatible", "dcpi-bad"], unknown: ["No se pudo comparar (faltan datos del servidor o la versión instalada no es comparable)", "muted"] };
-
-      function render(s) {
-        syncBtn.textContent = s.phase === "syncing" ? "Comprobando…" : "🔄 Sincronizar ahora";
-        syncBtn.disabled = s.phase === "syncing";
-        const m = s.maintenance, u = s.update;
-        const upd = UPD[u.state] || UPD.unknown;
-        const ep = (name) => { const e = s.endpoints && s.endpoints[name]; return e ? (e.state === "ok" ? "✔ " : "✘ ") + (e.code || "—") + (e.ms != null ? " · " + e.ms + " ms" : "") + (e.detail ? " · " + e.detail : "") : "sin datos"; };
-        wrap.replaceChildren(
-          card("🛰 Conexión",
-            h("div", { class: "dcpi-row" }, h("span", null, h("span", { class: "dcpi-dot " + dcpiConnClass(s), style: "display:inline-block;margin-right:8px" }), h("b", { textContent: s.connText })), h("span", { class: "muted", textContent: s.stale ? "mostrando el último estado válido" : "" })),
-            s.detail ? h("div", { class: "muted", style: "margin:2px 0 6px", textContent: s.detail }) : null,
-            row("Última comprobación", age(s.lastAttemptAt)), row("Último estado válido", age(s.lastOkAt)), row("Próxima sincronización", dcpiIn(s.nextSyncAt)), row("Servidor", s.baseUrl),
-            !s.hasNative ? h("div", { class: "dcpi-bad", textContent: "Sin puente nativo: esta versión de la app no puede consultar el servidor." }) : null,
-            h("div", { class: "eliza-actions" }, syncBtn)),
-          card("🛠 Mantenimiento",
-            row("Estado", !m.known ? "Sin datos todavía" : m.active ? "ACTIVADO" : m.expired ? "Caducado (sin confirmar en 24 h)" : "Desactivado", m.active ? "dcpi-warn" : m.known ? "dcpi-ok" : "muted"),
-            m.known && s.server.message ? h("div", { class: "dcpi-quote", textContent: s.server.message }) : null,
-            m.fromCache ? h("div", { class: "muted", textContent: "Sin conexión: es el último estado conocido, comprobado " + age(m.checkedAt) + "." }) : null),
-          card("⬆ Versiones",
-            row("Instalada", s.installedVersion || "desconocida"), row("Última publicada", s.server.latestVersion || "—"), row("Mínima admitida", s.server.minSupportedVersion || "—"),
-            row("Resultado", upd[0], upd[1]),
-            u.state === "required" && !u.hardBlock ? h("div", { class: "muted", textContent: "Compilación de depuración: no se bloquea el uso." }) : null,
-            u.state === "available" || u.state === "required"
-              ? (s.releasesConfigured
-                ? h("div", { class: "eliza-actions" }, h("button", { class: "sec", textContent: "Ver versiones en GitHub", onclick: () => { if (!D.openReleases()) C.say("No se pudo abrir la página de versiones."); } }))
-                : h("div", { class: "muted", textContent: "Origen de actualizaciones: GitHub Releases · sin configurar (se activa indicando tu repositorio en DcpiServerBridge.kt). Actualiza desde donde instalaste ElizaWA." }))
-              : null,
-            h("div", { class: "muted", style: "margin-top:6px", textContent: "ElizaWA nunca descarga ni instala archivos por su cuenta." })),
-          h("details", { class: "eliza-tool" }, h("summary", { textContent: "Detalle técnico" }),
-            row("GET /api/health", ep("health")), row("GET /api/status", ep("status")), row("GET /api/version", ep("version")),
-            s.problems.length ? h("div", { class: "dcpi-warn", textContent: "Campos con problemas: " + s.problems.map((p) => p.endpoint + "." + p.field + " " + p.reason).join(" · ") }) : h("div", { class: "muted", textContent: "Sin problemas en los campos leídos." }),
-            h("textarea", { readOnly: true, spellcheck: false, value: D.diagnostics() })));
-      }
-      D.subscribe(render);
-      return { el: h("div", null, wrap), show: () => render(D.getState()),
-        badge: () => { const s = D.getState(); return s.maintenance.active || s.conn === "error" || s.conn === "offline" ? "!" : s.update.state === "available" || s.update.state === "required" ? "⬆" : ""; } };
-    }
-
-    // ------------------------------------------------------------ barra de conexión, aviso de versión y pantalla de mantenimiento
-    function mountDcpiUI(panelEl) {
-      const D = WAAS.dcpi;
-      if (!D) return;
-      const nav = panelEl.querySelector("nav.tabs");
-      const dot = h("span", { class: "dcpi-dot" }), txt = h("span"), ver = h("span", { class: "dcpi-barver" });
-      const bar = h("button", { class: "dcpi-bar", type: "button", title: "Estado de DCPI SERVER" }, dot, txt, ver);
-      const banner = h("div", { class: "dcpi-banner", style: "display:none" });
-      const gate = h("section", { class: "dcpi-gate", style: "display:none", role: "alert" });
-      panelEl.insertBefore(bar, nav); panelEl.insertBefore(banner, nav); panelEl.insertBefore(gate, nav);
-      const openServer = () => {
-        const idx = G.forms.findIndex((f) => f.id === "elizawa");
-        if (idx < 0) return;
-        if (active !== idx) selectTab(idx);
-        if (WAAS.eliza.openApp) WAAS.eliza.openApp("servidor");
-      };
-      bar.addEventListener("click", () => (dcpiLocked ? D.sync({ manual: true, minGapMs: 2000 }) : openServer()));
-      const DISMISS = "waas-dcpi-dismiss";
-
-      function renderGate(s) {
-        const g = s.gate;
-        gate.replaceChildren();
-        if (!g) return;
-        const retry = h("button", { class: "act", textContent: s.phase === "syncing" ? "Comprobando…" : "Reintentar", disabled: s.phase === "syncing" });
-        retry.addEventListener("click", async () => {
-          const r = await D.sync({ manual: true, minGapMs: 2000 });
-          if (r && r.throttled) { retry.textContent = "Espera unos segundos…"; setTimeout(() => renderGate(D.getState()), 2500); } // nunca se ignora en silencio
-        });
-        const meta = s.conn === "online" ? "Comprobado " + D.humanAge(Date.now() - s.lastAttemptAt)
-          : (s.connText + (s.detail ? " (" + s.detail + ")" : "") + " · último estado conocido: " + (s.lastOkAt ? D.humanAge(Date.now() - s.lastOkAt) : "nunca"));
-        if (g.type === "maintenance") {
-          // OJO: Element.append(null) escribiría el texto "null"; por eso se filtran los huecos.
-          gate.append(...[h("div", { class: "dcpi-gate-icon", textContent: "🛠" }), h("h3", { textContent: g.title }),
-            h("p", { class: "dcpi-gate-msg", textContent: g.message }), // exactamente el mensaje recibido del servidor
-            !s.maintenance.serverMessage ? h("div", { class: "muted dcpi-gate-meta", textContent: "(El servidor no envió ningún mensaje.)" }) : null,
-            h("div", { class: "muted dcpi-gate-meta", textContent: meta }), h("div", { class: "eliza-actions" }, retry)].filter(Boolean));
-        } else {
-          const u = s.update;
-          gate.append(h("div", { class: "dcpi-gate-icon", textContent: "⬆" }), h("h3", { textContent: g.title }),
-            h("p", { class: "dcpi-gate-msg", textContent: "Esta versión de ElizaWA (" + (u.installed || "?") + ") ya no es compatible. Versión mínima: " + (u.min || "?") + (u.latest ? " · última publicada: " + u.latest : "") + "." }),
-            h("div", { class: "muted dcpi-gate-meta", textContent: s.releasesConfigured ? "Descarga la versión nueva desde la página oficial de versiones." : "Actualiza ElizaWA desde la misma fuente donde la instalaste." }),
-            h("div", { class: "eliza-actions" }, s.releasesConfigured ? h("button", { class: "act", textContent: "Ver versiones", onclick: () => D.openReleases() }) : null, retry));
-        }
-      }
-      function renderBanner(s) {
-        const u = s.update, dismissed = store.get(DISMISS, "") === u.latest;
-        banner.replaceChildren(); banner.className = "dcpi-banner";
-        if (s.gate) { banner.style.display = "none"; return; }
-        if (u.state === "available" && !dismissed) {
-          banner.style.display = "";
-          banner.append(h("span", { textContent: "⬆ Hay una versión nueva: " + u.latest + " (tienes " + u.installed + ")." }),
-            h("button", { class: "sec", textContent: "Detalles", onclick: openServer }),
-            h("button", { class: "sec", textContent: "×", title: "Ocultar este aviso", onclick: () => { store.set(DISMISS, u.latest); renderBanner(D.getState()); } }));
-        } else if (u.state === "required") { // compilación de depuración: se avisa pero no se bloquea
-          banner.style.display = ""; banner.classList.add("required");
-          banner.append(h("span", { textContent: "⛔ Esta versión (" + u.installed + ") está por debajo de la mínima admitida (" + u.min + "). Modo depuración: no se bloquea." }), h("button", { class: "sec", textContent: "Detalles", onclick: openServer }));
-        } else banner.style.display = "none";
-      }
-      function render(s) {
-        dot.className = "dcpi-dot " + dcpiConnClass(s);
-        const stale = s.stale && s.conn !== "online" ? " · último estado de " + D.humanAge(Date.now() - s.lastOkAt).replace("hace ", "hace ") : "";
-        txt.textContent = "DCPI Server · " + s.connText + stale + (s.maintenance.active ? " · 🛠 mantenimiento" : "");
-        ver.textContent = s.update.state === "available" ? "⬆ " + s.update.latest : (s.installedVersion || "");
-        const locked = !!s.gate;
-        gate.style.display = locked ? "" : "none";
-        panelEl.classList.toggle("dcpi-locked", locked);
-        dcpiLocked = locked; applyElizaTheme();
-        renderGate(s); renderBanner(s);
-      }
-      D.subscribe(render);
-      setInterval(() => render(D.getState()), 30000); // refresca los "hace X min"
-    }
-
     // ============================================================ ANIME · capas de fondo con transición suave
     // Los fondos son recursos de la propia app (SVG incluidos en anime.js). Solo se dibuja dentro del panel de ElizaWA
     // (shadow DOM): no se toca el DOM, los estilos ni los datos de WhatsApp Web.
@@ -2493,7 +2337,7 @@
       const A = WAAS.anime;
       const card = (title, ...body) => h("article", { class: "eliza-tool" }, h("h4", { textContent: title }), ...body);
       const row = (k, v, cls) => h("div", { class: "dcpi-row" }, h("span", { class: "muted", textContent: k }), h("span", { class: cls || "", textContent: v }));
-      const animeBox = h("div"), serverBox = h("div"), wrap = h("div", null, animeBox, serverBox);
+      const animeBox = h("div"), wrap = h("div", null, animeBox);
       let cat = (A && A.get(E.anime.fondo) && A.get(E.anime.fondo).cat) || "femenino";
 
       function paintAnime() {
@@ -2525,22 +2369,8 @@
           h("div", { class: "muted", textContent: "Ilustraciones originales en estilo anime incluidas en la app. Solo cambian el aspecto del panel de ElizaWA: tus chats y datos de WhatsApp no se tocan." }));
       }
 
-      function paintServer() {
-        const D = WAAS.dcpi, s = D ? D.getState() : null;
-        const live = !s ? ["Sin cliente del servidor", "muted"] : s.maintenance.active ? ["En mantenimiento", "dcpi-warn"] : s.conn === "online" ? ["Funcionando ✔", "dcpi-ok"] : s.conn === "offline" ? ["Sin conexión desde este dispositivo", "dcpi-warn"] : s.conn === "error" ? ["Respuesta con problemas", "dcpi-bad"] : ["Sin comprobar todavía", "muted"];
-        return card("📡 Estado del servidor",
-          h("div", { class: "dcpi-row" }, h("span", null, h("span", { class: "dcpi-dot " + (s ? dcpiConnClass(s) : ""), style: "display:inline-block;margin-right:8px" }), h("b", { textContent: "Ahora mismo" })), h("span", { class: live[1], textContent: live[0] })),
-          s && s.conn !== "online" && s.detail ? h("div", { class: "muted", textContent: s.detail }) : null,
-          h("section", { class: "dcpi-notice", "aria-label": SERVER_NOTICE.titulo },
-            h("h5", { textContent: SERVER_NOTICE.titulo }), ...SERVER_NOTICE.parrafos.map((p) => h("p", { textContent: p }))),
-          ...SERVER_NOTICE.resumen.map(([k, v]) => row(k, v)),
-          h("div", { class: "eliza-actions" }, h("button", { class: "sec", textContent: "Ver estado técnico", onclick: () => C.openApp("servidor") })));
-      }
-
       function renderAnime() { animeBox.replaceChildren(paintAnime()); }   // los deslizadores solo se redibujan cuando cambia el fondo o la categoría
-      function renderServer() { serverBox.replaceChildren(paintServer()); } // el estado del servidor se refresca solo, sin tocar los deslizadores
-      function render() { renderAnime(); renderServer(); }
-      if (WAAS.dcpi) WAAS.dcpi.subscribe(renderServer);
+      function render() { renderAnime(); }
       render();
       return { el: h("div", null, wrap), show: render, onSettings: () => { cat = (A && A.get(E.anime.fondo) && A.get(E.anime.fondo).cat) || cat; render(); } };
     }
@@ -2588,7 +2418,6 @@
       G.forms.map((f) => f.el), tools);
     const overlay = h("div", { class: "overlay", style: "display:none" }, panel);
     root.append(overlay);
-    mountDcpiUI(panel); // DCPI SERVER: barra de conexión, aviso de versión y pantalla de mantenimiento
     mountAnime(overlay); // fondos anime: capas dentro del panel de ElizaWA (no tocan WhatsApp Web)
 
     const showEntry = (e) => {
