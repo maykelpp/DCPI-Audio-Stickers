@@ -48,7 +48,7 @@
     '#__waas_fab{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:2147483646;width:56px;height:56px;',
     'min-width:48px;min-height:48px;padding:0;border:2px solid #39ff14;border-radius:50%;background:#050806;color:#fff;',
     'font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;',
-    'box-shadow:0 0 0 1px rgba(57,255,20,.25),0 0 18px rgba(57,255,20,.45),0 4px 14px rgba(0,0,0,.6);touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
+    'box-shadow:0 0 0 1px rgba(57,255,20,.25),0 0 18px rgba(57,255,20,.45),0 4px 14px rgba(0,0,0,.6);touch-action:none;-webkit-tap-highlight-color:transparent}',
     '#__waas_fab:active{background:#0d130f;box-shadow:0 0 26px rgba(57,255,20,.7)}',
     '[id^="waas" i]:not(#__waas_fab),[class*="waas" i]:not(#__waas_fab){max-width:100vw!important;box-sizing:border-box}',
     '[id^="waas" i]:not(#__waas_fab){max-height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
