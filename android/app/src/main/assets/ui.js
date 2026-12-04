@@ -455,7 +455,7 @@
           accent: /^#[0-9a-f]{6}$/i.test(u.accent || "") ? u.accent : "#28a8ff",
           accent2: /^#[0-9a-f]{6}$/i.test(u.accent2 || "") ? u.accent2 : "#a855f7",
           wallpaper: safeUrl(u.wallpaper), wallpaperKind: u.wallpaperKind === "video" ? "video" : "image",
-          wallpaperSound: u.wallpaperSound === true, tabs };
+          wallpaperSound: u.wallpaperSound === true, bannerUrl: safeUrl(u.bannerUrl), bannerKind: u.bannerKind === "video" ? "video" : "image", bannerSound: u.bannerSound === true, tabs };
       })(),
       wm: {
         on: wm.on === true,
@@ -2320,6 +2320,11 @@
       const wallpaperIn = h("input",{type:"text",value:U.wallpaper,placeholder:"URL HTTPS directa de imagen o vídeo"});
       const wallpaperKind = C.selectEl([["image","Imagen"],["video","Vídeo MP4/WebM"]],U.wallpaperKind,(v)=>{U.wallpaperKind=v;C.saveEliza();WAAS.eliza.applyAnime();});
       const wallpaperSound = h("input",{type:"checkbox",checked:U.wallpaperSound});
+      const bannerUrl = h("input",{type:"text",value:U.bannerUrl,placeholder:"URL HTTPS de banner"});
+      const bannerKind = C.selectEl([["image","Banner estático"],["video","Banner animado (vídeo)"]],U.bannerKind,(v)=>{U.bannerKind=v;C.saveEliza();renderPromoBanner();});
+      const bannerSound = h("input",{type:"checkbox",checked:U.bannerSound});
+      bannerUrl.addEventListener("change",()=>{U.bannerUrl=bannerUrl.value.trim().startsWith("https://")?bannerUrl.value.trim():"";C.saveEliza();renderPromoBanner();});
+      bannerSound.addEventListener("change",()=>{U.bannerSound=bannerSound.checked;C.saveEliza();renderPromoBanner();});
       accentIn.addEventListener("input",()=>{U.accent=accentIn.value;C.saveEliza();WAAS.eliza.applyAnime();C.applyElizaTheme();});
       accent2In.addEventListener("input",()=>{U.accent2=accent2In.value;C.saveEliza();WAAS.eliza.applyAnime();C.applyElizaTheme();});
       wallpaperIn.addEventListener("change",()=>{U.wallpaper=wallpaperIn.value.trim().startsWith("https://")?wallpaperIn.value.trim():"";C.saveEliza();WAAS.eliza.applyAnime();});
@@ -2524,6 +2529,17 @@
         h("button", { class: "sec", textContent: "Ver registro completo", onclick: () => window.postMessage({ __waas: "openLog" }, location.origin) })),
       logBox);
 
+    const promoBanner = h("div",{class:"promo-banner",style:"display:none"});
+    function renderPromoBanner(){
+      promoBanner.replaceChildren();
+      const U=elizaState.ui;
+      if(!U.bannerUrl){promoBanner.style.display="none";return;}
+      promoBanner.style.display="";
+      if(U.bannerKind==="video"){
+        const v=h("video",{src:U.bannerUrl,playsInline:true,loop:true,autoplay:true,muted:!U.bannerSound,controls:true});
+        v.play().catch(()=>{v.muted=true;}); promoBanner.append(v);
+      } else promoBanner.append(h("img",{src:U.bannerUrl,alt:"Banner ElizaWA"}));
+    }
     const closeBtn = h("button", { class: "close", title: "Cerrar", textContent: "×" });
     const panel = h("div", { class: "panel" },
       h("header", null, h("div", null, h("h2", null, "Stickers con sonido"), h("div", { class: "muted" }, "Versión " + WAAS.VERSION + " · todo se procesa en tu navegador · máximo 1 MB por sticker")),
