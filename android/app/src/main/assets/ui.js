@@ -2402,7 +2402,7 @@
       if (!fondo && !custom) { animeLayers.forEach((l) => l.classList.remove("on")); if (animeVideo) { animeVideo.pause(); animeVideo.removeAttribute("src"); animeVideo.style.display="none"; } animeCurrent = null; return; }
       const accent = fondo ? fondo.acento : (uiCfg.accent || "#28a8ff");
       ov.style.setProperty("--anime-accent", accent); ov.style.setProperty("--anime-glow", hexRgba(accent, 0.4));
-      const key = custom ? "custom:" + customKind + ":" + customUrl : fondo.id;
+      const key = custom ? "custom:" + customKind + ":" + customUrl + ":" + uiCfg.wallpaperSound : fondo.id;
       if (animeCurrent === key) return;
       if (custom && customKind === "video") {
         animeLayers.forEach((l) => l.classList.remove("on"));
@@ -2521,6 +2521,7 @@
       store.set(TAB_KEY, G.forms[i].id);
       G.forms.forEach((f, j) => f.show(j === i));
       applyElizaTheme();
+      if (WAAS.eliza.applyAnime) WAAS.eliza.applyAnime();
       G.refreshTabs();
       G.forms[i].refresh();
       log("info", "ui:pestana", { pestana: G.forms[i].id });
