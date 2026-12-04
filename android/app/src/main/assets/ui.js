@@ -2363,10 +2363,6 @@
     }
 
     // ============================================================ DCPI SERVER · interfaz
-    const dcpiIn = (ms) => { if (ms == null) return "—"; const d = ms - Date.now(); if (d <= 0) return "en breve"; const m = Math.round(d / 60000); if (m < 60) return "en ≈ " + m + " min"; return "en ≈ " + Math.round(m / 60) + " h"; };
-    const dcpiConnClass = (s) => (s.phase === "syncing" ? "syncing" : s.conn);
-
-    // ------------------------------------------------------------ app «🛰 Servidor» del teléfono ElizaWA
     // ============================================================ ANIME · capas de fondo con transición suave
     // Los fondos son recursos de la propia app (SVG incluidos en anime.js). Solo se dibuja dentro del panel de ElizaWA
     // (shadow DOM): no se toca el DOM, los estilos ni los datos de WhatsApp Web.
