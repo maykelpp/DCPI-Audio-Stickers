@@ -2314,16 +2314,16 @@
       wmOn.addEventListener("change", wmChanged); wmText.addEventListener("input", wmChanged); wmTam.addEventListener("input", wmChanged); wmOp.addEventListener("input", wmChanged);
 
       const U = E.ui;
-      const glassStyle = C.selectEl([["soft","Glass suave"],["clear","Glass transparente"],["crystal","Glass cristalino"]], U.glass, (v)=>{U.glass=v;C.saveEliza();C.applyAnime();});
+      const glassStyle = C.selectEl([["soft","Glass suave"],["clear","Glass transparente"],["crystal","Glass cristalino"]], U.glass, (v)=>{U.glass=v;C.saveEliza();WAAS.eliza.applyAnime();});
       const accentIn = h("input",{type:"color",value:U.accent});
       const accent2In = h("input",{type:"color",value:U.accent2});
       const wallpaperIn = h("input",{type:"text",value:U.wallpaper,placeholder:"URL HTTPS directa de imagen o vídeo"});
-      const wallpaperKind = C.selectEl([["image","Imagen"],["video","Vídeo MP4/WebM"]],U.wallpaperKind,(v)=>{U.wallpaperKind=v;C.saveEliza();C.applyAnime();});
+      const wallpaperKind = C.selectEl([["image","Imagen"],["video","Vídeo MP4/WebM"]],U.wallpaperKind,(v)=>{U.wallpaperKind=v;C.saveEliza();WAAS.eliza.applyAnime();});
       const wallpaperSound = h("input",{type:"checkbox",checked:U.wallpaperSound});
-      accentIn.addEventListener("input",()=>{U.accent=accentIn.value;C.saveEliza();C.applyAnime();C.applyElizaTheme();});
-      accent2In.addEventListener("input",()=>{U.accent2=accent2In.value;C.saveEliza();C.applyAnime();C.applyElizaTheme();});
-      wallpaperIn.addEventListener("change",()=>{U.wallpaper=wallpaperIn.value.trim().startsWith("https://")?wallpaperIn.value.trim():"";C.saveEliza();C.applyAnime();});
-      wallpaperSound.addEventListener("change",()=>{U.wallpaperSound=wallpaperSound.checked;C.saveEliza();C.applyAnime();});
+      accentIn.addEventListener("input",()=>{U.accent=accentIn.value;C.saveEliza();WAAS.eliza.applyAnime();C.applyElizaTheme();});
+      accent2In.addEventListener("input",()=>{U.accent2=accent2In.value;C.saveEliza();WAAS.eliza.applyAnime();C.applyElizaTheme();});
+      wallpaperIn.addEventListener("change",()=>{U.wallpaper=wallpaperIn.value.trim().startsWith("https://")?wallpaperIn.value.trim():"";C.saveEliza();WAAS.eliza.applyAnime();});
+      wallpaperSound.addEventListener("change",()=>{U.wallpaperSound=wallpaperSound.checked;C.saveEliza();WAAS.eliza.applyAnime();});
       const sync = () => {
         nameIn.value = E.nombre; dedIn.value = E.dedicatoria; dateIn.value = E.aniversario;
         wmOn.checked = !!E.wm.on; wmText.value = E.wm.text; wmPos.value = E.wm.pos; wmTam.value = E.wm.tam; wmOp.value = Math.round(E.wm.op * 100);
