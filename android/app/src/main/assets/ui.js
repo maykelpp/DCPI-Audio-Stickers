@@ -306,6 +306,7 @@
   .dcpi-ok { color:var(--ok); } .dcpi-bad { color:var(--err); } .dcpi-warn { color:var(--warn); }
   @keyframes dcpiPulse { 0%,100% { opacity:1; } 50% { opacity:.25; } }
   .overlay.anime-fade .panel { transition: background-color .6s ease, box-shadow .6s ease; } /* solo tras usar un fondo anime: sin cambios para quien no lo use */
+  .anime-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; opacity:var(--anime-op,1); pointer-events:none; display:none; }
   .anime-layer { position:absolute; inset:0; z-index:0; pointer-events:none; opacity:0; background-size:cover; background-repeat:no-repeat; background-position:center 55%; transition:opacity .7s ease; will-change:opacity; }
   .anime-layer.on { opacity:var(--anime-op,1); }
   .overlay.anime-on { background:rgba(4,6,16,.30); }
@@ -2340,11 +2341,13 @@
     // ============================================================ ANIME · capas de fondo con transición suave
     // Los fondos son recursos de la propia app (SVG incluidos en anime.js). Solo se dibuja dentro del panel de ElizaWA
     // (shadow DOM): no se toca el DOM, los estilos ni los datos de WhatsApp Web.
-    let animeLayers = null, animeIdx = 0, animeToken = 0, animeCurrent = null;
+    let animeLayers = null, animeIdx = 0, animeToken = 0, animeCurrent = null, animeVideo = null;
     const hexRgba = (hex, a) => { const m = /^#([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return "rgba(124,208,255," + a + ")"; const n = parseInt(m[1], 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"; };
 
     function mountAnime(overlayEl) {
       const a = h("div", { class: "anime-layer", "aria-hidden": "true" }), b = h("div", { class: "anime-layer", "aria-hidden": "true" });
+      animeVideo = h("video", { class:"anime-video", playsInline:true, loop:true, muted:true, preload:"metadata" });
+      overlayEl.insertBefore(animeVideo, overlayEl.firstChild);
       overlayEl.insertBefore(b, overlayEl.firstChild); overlayEl.insertBefore(a, overlayEl.firstChild);
       animeLayers = [a, b];
       WAAS.eliza.applyAnime = applyAnime;
@@ -2360,6 +2363,7 @@
       const tabId = G.forms[active] && G.forms[active].id;
       const tabWall = tabId && uiCfg.tabs && uiCfg.tabs[tabId];
       const customUrl = tabWall && tabWall.url ? tabWall.url : uiCfg.wallpaper;
+      const customKind = tabWall && tabWall.url ? tabWall.kind : uiCfg.wallpaperKind;
       const fondo = customUrl ? null : (A && cfg.fondo !== "original" ? A.get(cfg.fondo) : null);
       const custom = !!customUrl;
       ov.style.setProperty("--anime-op", String(cfg.intensidad / 100));
@@ -2371,16 +2375,24 @@
       pn.classList.toggle("anime-glass", cfg.cristal !== false);
       pn.classList.toggle("glass-clear", uiCfg.glass === "clear");
       pn.classList.toggle("glass-crystal", uiCfg.glass === "crystal");
-      if (!fondo && !custom) { animeLayers.forEach((l) => l.classList.remove("on")); animeCurrent = null; return; }
+      if (!fondo && !custom) { animeLayers.forEach((l) => l.classList.remove("on")); if (animeVideo) { animeVideo.pause(); animeVideo.removeAttribute("src"); animeVideo.style.display="none"; } animeCurrent = null; return; }
       const accent = fondo ? fondo.acento : (uiCfg.accent || "#28a8ff");
       ov.style.setProperty("--anime-accent", accent); ov.style.setProperty("--anime-glow", hexRgba(accent, 0.4));
-      const key = custom ? "custom:" + customUrl : fondo.id;
+      const key = custom ? "custom:" + customKind + ":" + customUrl : fondo.id;
       if (animeCurrent === key) return;
+      if (custom && customKind === "video") {
+        animeLayers.forEach((l) => l.classList.remove("on"));
+        animeVideo.style.display = "block"; animeVideo.src = customUrl;
+        animeVideo.muted = !uiCfg.wallpaperSound;
+        animeVideo.play().catch(() => { animeVideo.muted = true; });
+        animeCurrent = key; return;
+      }
+      if (animeVideo) { animeVideo.pause(); animeVideo.removeAttribute("src"); animeVideo.style.display="none"; }
       const url = customUrl || A.uri(fondo.id);
       try { const im = new Image(); im.src = url; if (im.decode) await im.decode(); } catch (_) { /* si no decodifica, el navegador lo pintará igualmente */ }
       if (tok !== animeToken) return; // el usuario cambió otra vez mientras cargaba
       const next = animeLayers[1 - animeIdx], prev = animeLayers[animeIdx];
-      next.style.backgroundImage = "linear-gradient(rgba(4,6,18,.26),rgba(4,6,18,.26)),url(\"" + url + "\")"; next.style.backgroundPosition = "center " + fondo.fy + "%";
+      next.style.backgroundImage = "linear-gradient(rgba(4,6,18,.26),rgba(4,6,18,.26)),url(\"" + url + "\")"; next.style.backgroundPosition = "center " + (fondo ? fondo.fy : 50) + "%";
       next.classList.add("on"); prev.classList.remove("on");
       animeIdx = 1 - animeIdx; animeCurrent = key;
     }
