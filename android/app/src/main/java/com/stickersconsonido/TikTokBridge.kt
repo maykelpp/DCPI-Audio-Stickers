@@ -205,7 +205,17 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
         if (images != null) {
             for (i in 0 until minOf(images.length(), 30)) {
                 check(job)
-                val url = resolveMediaUrl(images.optString(i)) ?: continue
+                val imageItem = images.opt(i)
+                val imageUrl = when (imageItem) {
+                    is JSONObject -> {
+                        val list = imageItem.optJSONArray("url_list")
+                        imageItem.optString("url").takeIf { it.isNotBlank() }
+                            ?: imageItem.optString("url_list").takeIf { it.startsWith("http") }
+                            ?: list?.optString(0)
+                    }
+                    else -> images.optString(i)
+                }
+                val url = resolveMediaUrl(imageUrl) ?: continue
                 val kind = "photo_" + i
                 val photo = try { download(job, listOf(url), kind, progress = true) }
                     catch (e: Cancelled) { throw e } catch (e: Exception) { null }
@@ -247,7 +257,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
                 emit(job, "warn") { put("msg", "No se pudo obtener el audio por separado; el vídeo conserva su sonido.") }
             }
         }
-        if (!hasVideo && !hasAudio) throw TikError("No se pudo descargar nada de esta publicación.")
+        val hasPhotos = job.files.keys.any { it.startsWith("photo_") }\n        if (!hasVideo && !hasAudio && !hasPhotos) throw TikError("No se pudo descargar ningún archivo de esta publicación.")
 
         var saved: List<String> = emptyList()
         if (saveCopy) {
@@ -258,7 +268,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
         emit(job, "ready") {
             put("hasVideo", hasVideo)
             put("hasAudio", hasAudio)
-            put("hasPhotos", job.files.keys.any { it.startsWith("photo_") })
+            put("hasPhotos", hasPhotos)
             put("saved", org.json.JSONArray(saved))
         }
     }
@@ -424,8 +434,9 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
         return when (kind) {
             "video" -> if (mime.startsWith("video/")) mime else "video/mp4"
             "cover" -> if (mime.startsWith("image/")) mime else "image/jpeg"
-            else -> if (kind.startsWith("photo_")) { if (mime.startsWith("image/")) mime else "image/jpeg" }
-            else -> when {
+            else -> if (kind.startsWith("photo_")) {
+                if (mime.startsWith("image/")) mime else "image/jpeg"
+            } else when {
                 mime.startsWith("audio/") -> mime
                 path.endsWith(".m4a") || path.endsWith(".mp4") -> "audio/mp4"
                 path.endsWith(".ogg") -> "audio/ogg"
