@@ -506,7 +506,7 @@
           accent2: /^#[0-9a-f]{6}$/i.test(u.accent2 || "") ? u.accent2 : "#a855f7",
           wallpaper: safeUrl(u.wallpaper), wallpaperKind: u.wallpaperKind === "video" ? "video" : "image",
           wallpaperFit: ["cover","contain","fill"].includes(u.wallpaperFit) ? u.wallpaperFit : "cover",
-          wallpaperPos: typeof u.wallpaperPos === "string" && /^(\\d{1,3})%\\s+(\\d{1,3})%$/.test(u.wallpaperPos) ? u.wallpaperPos : "50% 50%",
+          wallpaperPos: typeof u.wallpaperPos === "string" && /^(\d{1,3})%\s+(\d{1,3})%$/.test(u.wallpaperPos) ? u.wallpaperPos : "50% 50%",
           wallpaperSound: u.wallpaperSound === true, bannerUrl: safeUrl(u.bannerUrl), bannerKind: u.bannerKind === "video" ? "video" : "image", bannerSound: u.bannerSound === true, tabs };
       })(),
       wm: {
