@@ -2245,7 +2245,8 @@
 
       const all = () => { paintAuto(); paintStats(); paintClean(); paintDiag(); };
       return {
-        el: h("div", null, h("div", { class: "muted", textContent: "ElizaWA Tools · herramientas del módulo. Aquí se suman las funciones avanzadas." }), tAuto, tStats, tClean, tCfg, tDiag, tMisc),
+        el: h("div", null, h("div", { class: "muted", textContent: "ElizaWA Tools · herramientas del módulo. Aquí se suman las funciones avanzadas." }), tAuto, tStats, tClean, tCfg, tDiag, tMisc,
+          h("article",{class:"eliza-tool dcpi-notice"},h("h5",{textContent:"TikTok Web · próximamente"}),h("p",{textContent:"Se viene un proyecto conjunto con WhatsApp Web para ampliar las herramientas de ElizaWA."}))),
         show: all, onStatuses: () => { paintStats(); }, onArchive: () => { paintStats(); paintClean(); }, onSettings: all,
       };
     }
