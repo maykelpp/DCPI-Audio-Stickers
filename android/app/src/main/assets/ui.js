@@ -449,7 +449,7 @@
       anime: WAAS.anime ? WAAS.anime.sanitize(s.anime) : { fondo: "original", intensidad: 100, cristal: true, blur: 14 },
       ui: (() => {
         const u = s.ui && typeof s.ui === "object" ? s.ui : {};
-        const safeUrl = (v) => typeof v === "string" && /^https:\/\//i.test(v) && v.length < 2048 ? v : "";
+        const safeUrl = (v) => typeof v === "string" && /^https:\/\//i.test(v) && v.length < 2048 && v.indexOf("\\") < 0 && v.indexOf("\"") < 0 && v.indexOf(" ") < 0 ? v : "";
         const tabs = {};
         if (u.tabs && typeof u.tabs === "object") Object.keys(u.tabs).slice(0, 12).forEach((k) => { const v = u.tabs[k]; if (v && typeof v === "object") tabs[k] = { url: safeUrl(v.url), kind: v.kind === "video" ? "video" : "image" }; });
         return { nav: ["top", "bottom", "menu"].includes(u.nav) ? u.nav : "top",
