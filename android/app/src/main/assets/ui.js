@@ -321,6 +321,17 @@
   .overlay.anime-on .panel.anime-on .sec { background:rgba(6,9,26,.58); border-color:rgba(255,255,255,.36); color:#fff; }
   .overlay.anime-on .panel.anime-on .sec:hover:not(:disabled) { background:rgba(40,48,96,.72); }
   .overlay.anime-on .panel.anime-on .tabs button:not(.on) { background:rgba(6,9,26,.55); border-color:rgba(255,255,255,.30); color:#fff; }
+  .tab-menu-toggle { display:none; min-height:42px; min-width:46px; margin:8px 0; border:1px solid var(--line2); border-radius:12px; background:var(--card); color:var(--fg); font-size:24px; align-items:center; justify-content:center; }
+  .tab-menu-panel { position:sticky; top:65px; z-index:9; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:10px; margin:8px 0; border:1px solid var(--line2); border-radius:14px; background:rgba(5,15,30,.94); box-shadow:0 12px 28px rgba(0,0,0,.35); }
+  .panel.tabs-bottom { display:flex; flex-direction:column; }
+  .panel.tabs-bottom > nav.tabs { order:20; position:sticky; bottom:0; top:auto; margin-top:auto; border-top:1px solid var(--line); border-bottom:0; }
+  .panel.tabs-menu .tab-menu-toggle { display:inline-flex; }
+  .eliza-accordion-head { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 2px; border:0; background:transparent; color:var(--fg); text-align:left; font-weight:800; }
+  .eliza-accordion-head[aria-expanded="true"] .eliza-chevron { transform:rotate(180deg); }
+  .eliza-chevron { color:var(--accent); font-size:20px; transition:transform .18s; }
+  .eliza-accordion-body { padding-top:8px; }
+  .panel.glass-clear .eliza-tool,.panel.glass-clear .eliza-card,.panel.glass-clear .eliza-hero,.panel.glass-clear section { background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.26); }
+  .panel.glass-crystal .eliza-tool,.panel.glass-crystal .eliza-card,.panel.glass-crystal .eliza-hero,.panel.glass-crystal section { background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.045)); border-color:rgba(255,255,255,.38); box-shadow:inset 0 1px rgba(255,255,255,.28),0 10px 28px rgba(0,0,0,.18); }
   .anime-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; margin:10px 0; }
   .anime-thumb { all:unset; box-sizing:border-box; display:flex; flex-direction:column; gap:6px; padding:6px; border:2px solid var(--line2); border-radius:14px; background:var(--card); cursor:pointer; text-align:center; -webkit-tap-highlight-color:transparent; }
   .anime-thumb.sel { border-color:var(--accent); box-shadow:0 0 14px var(--glow); }
@@ -2427,7 +2438,8 @@
     const TAB_KEY = "waas-pestana";
     let active = Math.max(0, G.forms.findIndex((f) => f.id === store.get(TAB_KEY, "video")));
     const tabBtns = G.forms.map((f, i) => h("button", { textContent: f.title, onclick: () => { selectTab(i); navMenu.style.display = "none"; } }));
-    const navMenu = h("div", { class: "tab-menu-panel", style: "display:none" }, ...tabBtns);
+    const navMenuBtns = G.forms.map((f, i) => h("button", { class: "sec", textContent: f.title, onclick: () => { selectTab(i); navMenu.style.display = "none"; } }));
+    const navMenu = h("div", { class: "tab-menu-panel", style: "display:none" }, ...navMenuBtns);
     const navToggle = h("button", { class: "tab-menu-toggle", type: "button", textContent: "⋯", title: "Abrir pestañas", onclick: () => { navMenu.style.display = navMenu.style.display === "none" ? "grid" : "none"; } });
     const tabsNav = h("nav", { class: "tabs" }, tabBtns);
     function applyNavLayout() {
