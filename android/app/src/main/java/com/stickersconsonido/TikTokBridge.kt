@@ -47,7 +47,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
         private const val KEEP_JOBS = 8                    // descargas locales conservadas
         private const val MAX_AGE_MS = 7L * 24 * 3600 * 1000
         private val ID_RE = Regex("^[A-Za-z0-9_-]{1,40}$")
-        private val KINDS = setOf("video", "audio", "cover")
+        private val KIND_RE = Regex("^(video|audio|cover|photo_[0-9]{1,2})$")
         private val LINK_RE = Regex(
             "(?<![A-Za-z0-9.@-])(?:https?://)?(?:[a-z0-9-]+\\.)*tiktok\\.com/[^\\s\"'<>]*",
             RegexOption.IGNORE_CASE
@@ -120,7 +120,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
     /** Devuelve un trozo del archivo local en base64 (sin saltos de línea). Cadena vacía = error o fin. */
     @JavascriptInterface
     fun readChunk(reqId: String, kind: String, offset: Int, length: Int): String {
-        if (!ID_RE.matches(reqId) || kind !in KINDS || offset < 0 || length <= 0) return ""
+        if (!ID_RE.matches(reqId) || !KIND_RE.matches(kind) || offset < 0 || length <= 0) return ""
         val f = jobs[reqId]?.files?.get(kind) ?: return ""
         return try {
             RandomAccessFile(f, "r").use { raf ->
@@ -186,7 +186,8 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
             .mapNotNull { resolveMediaUrl(it) }.distinct()
         val coverUrls = listOf(data.optString("origin_cover"), data.optString("cover"))
             .mapNotNull { resolveMediaUrl(it) }.distinct()
-        val isPhotos = (data.optJSONArray("images")?.length() ?: 0) > 0
+        val images = data.optJSONArray("images")
+        val isPhotos = (images?.length() ?: 0) > 0
 
         emit(job, "info") {
             put("id", id)
@@ -197,6 +198,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
             put("hasVideo", videoUrls.isNotEmpty() && !isPhotos)
             put("hasAudio", audioUrls.isNotEmpty())
             put("music", music?.optString("title").orEmpty())
+            put("photoCount", images?.length() ?: 0)
         }
 
         // Portada: pequeña, sirve de vista previa inmediata. Si falla no pasa nada.
@@ -240,6 +242,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
         emit(job, "ready") {
             put("hasVideo", hasVideo)
             put("hasAudio", hasAudio)
+            put("hasPhotos", job.files.keys.any { it.startsWith("photo_") })
             put("saved", org.json.JSONArray(saved))
         }
     }
@@ -417,6 +420,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
 
     private fun extFor(kind: String, mime: String): String = when {
         kind == "video" -> if (mime.contains("webm")) "webm" else "mp4"
+        kind.startsWith("photo_") || kind == "photo" -> when { mime.contains("webp") -> "webp"; mime.contains("png") -> "png"; else -> "jpg" }
         kind == "cover" -> when { mime.contains("webp") -> "webp"; mime.contains("png") -> "png"; else -> "jpg" }
         mime.contains("mp4") || mime.contains("m4a") || mime.contains("aac") -> "m4a"
         mime.contains("ogg") -> "ogg"
@@ -442,7 +446,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
      * MediaStore hace que aparezcan en Galería y en el reproductor de música sin permisos amplios.
      */
     private fun exportToMediaLibrary(src: File, displayName: String, mime: String, kind: String): String? = try {
-        val folder = if (kind == "audio") Environment.DIRECTORY_MUSIC else Environment.DIRECTORY_MOVIES
+        val folder = when (kind) { "audio" -> Environment.DIRECTORY_MUSIC; "photo" -> Environment.DIRECTORY_PICTURES; else -> Environment.DIRECTORY_MOVIES }
         if (Build.VERSION.SDK_INT >= 29) {
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
@@ -451,8 +455,7 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val resolver = activity.contentResolver
-            val collection = if (kind == "audio") MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-                else MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            val collection = when (kind) { "audio" -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI; "photo" -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI; else -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI }
             val uri = resolver.insert(collection, values) ?: return null
             val ok = resolver.openOutputStream(uri)?.use { output ->
                 src.inputStream().use { input -> input.copyTo(output) }
