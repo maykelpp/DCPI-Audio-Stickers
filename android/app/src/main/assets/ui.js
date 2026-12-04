@@ -2335,6 +2335,7 @@
         nameIn.value = E.nombre; dedIn.value = E.dedicatoria; dateIn.value = E.aniversario;
         wmOn.checked = !!E.wm.on; wmText.value = E.wm.text; wmPos.value = E.wm.pos; wmTam.value = E.wm.tam; wmOp.value = Math.round(E.wm.op * 100);
         wallpaperIn.value=U.wallpaper; wallpaperSound.checked=U.wallpaperSound;
+        bannerUrl.value=U.bannerUrl; bannerSound.checked=U.bannerSound;
         paintTone(); paintAvatar(); drawPreview();
       };
       sync();
@@ -2345,6 +2346,9 @@
           sec("💙 Encabezado", h("div", { class: "eliza-emojis" }, emojiBtns), field("Otro emoji", emojiIn), h("div", { class: "eliza-actions" }, pickPhoto, noPhoto), fileIn, photoNote),
           sec("✍️ Textos", field("Nombre", nameIn), field("Dedicatoria", dedIn), h("div", { class: "eliza-actions" }, frases), field("Fecha especial (cuenta los días juntos)", dateIn)),
           sec("🎨 Tono de azul", h("div", { class: "eliza-tones" }, toneBtns)),
+          sec("🧊 Estilos Glass", field("Tipo de cristal",glassStyle),field("Color principal",accentIn),field("Color secundario",accent2In)),
+          sec("🌌 Wallpapers",field("URL HTTPS de fondo",wallpaperIn),field("Tipo de fondo",wallpaperKind),h("label",{class:"chk"},wallpaperSound,h("span",null,"Permitir sonido del vídeo"))),
+          sec("▰ Banners",field("URL HTTPS del banner",bannerUrl),field("Tipo",bannerKind),h("label",{class:"chk"},bannerSound,h("span",null,"Permitir sonido del banner"))),
           sec("💧 Marca de agua",
             h("label", { class: "chk" }, wmOn, h("span", null, "Poner marca de agua en los stickers que cree (opcional).")),
             field("Texto de la marca", wmText), field("Posición", wmPos), h("div", { class: "muted", textContent: "Color" }), h("div", { class: "eliza-tones" }, wmColors),
