@@ -322,6 +322,8 @@
   .overlay.anime-on .panel.anime-on .sec { background:rgba(6,9,26,.58); border-color:rgba(255,255,255,.36); color:#fff; }
   .overlay.anime-on .panel.anime-on .sec:hover:not(:disabled) { background:rgba(40,48,96,.72); }
   .overlay.anime-on .panel.anime-on .tabs button:not(.on) { background:rgba(6,9,26,.55); border-color:rgba(255,255,255,.30); color:#fff; }
+  .promo-banner { margin:8px 0; border:1px solid var(--line2); border-radius:14px; overflow:hidden; background:rgba(0,0,0,.2); max-height:180px; }
+  .promo-banner img,.promo-banner video { display:block; width:100%; max-height:180px; object-fit:cover; }
   .tab-menu-toggle { display:none; min-height:42px; min-width:46px; margin:8px 0; border:1px solid var(--line2); border-radius:12px; background:var(--card); color:var(--fg); font-size:24px; align-items:center; justify-content:center; }
   .tab-menu-panel { position:sticky; top:65px; z-index:9; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:10px; margin:8px 0; border:1px solid var(--line2); border-radius:14px; background:rgba(5,15,30,.94); box-shadow:0 12px 28px rgba(0,0,0,.35); }
   .panel.tabs-bottom { display:flex; flex-direction:column; }
@@ -2546,12 +2548,13 @@
         h("div", { class: "hdr-r" },
           h("a", { class: "kofi", href: "https://ko-fi.com/shirtep", target: "_blank", rel: "noopener", title: "La extensión es gratis. Si te sirve, puedes apoyar el proyecto en Ko-fi.", textContent: "☕ Apoyar" }),
           closeBtn)),
-      tabsNav, navToggle, navMenu,
+      promoBanner, tabsNav, navToggle, navMenu,
       G.forms.map((f) => f.el), tools);
     const overlay = h("div", { class: "overlay", style: "display:none" }, panel);
     root.append(overlay);
     mountAnime(overlay); // fondos anime: capas dentro del panel de ElizaWA (no tocan WhatsApp Web)
     applyNavLayout();
+    renderPromoBanner();
 
     const showEntry = (e) => {
       logBox.append(h("div", { class: e.level === "error" ? "e" : e.level === "warn" ? "w" : "" },
