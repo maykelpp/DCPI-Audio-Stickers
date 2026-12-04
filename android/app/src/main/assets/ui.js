@@ -2487,7 +2487,7 @@
       animeIdx = 1 - animeIdx; animeCurrent = fondo.id;
     }
 
-    // ------------------------------------------------------------ app «⚙️ Ajustes»: Personalización Anime + Estado del servidor
+    // ------------------------------------------------------------ app «⚙️ Ajustes»: Personalización Anime
     function moduloAjustes(C) {
       const { h, E } = C;
       const A = WAAS.anime;
