@@ -2141,7 +2141,24 @@
     // ------------------------------------------------------------ módulo 🧰 ElizaWA Tools
     function moduloTools(C) {
       const { S, E, bridge, h, say, has } = C;
-      const tool = (title, desc, ...body) => h("article", { class: "eliza-tool" }, h("h4", { textContent: title }), desc ? h("div", { class: "muted", textContent: desc }) : null, ...body);
+      let openTool = "auto";
+      const tool = (id, title, desc, ...body) => {
+        const article = h("article", { class: "eliza-tool eliza-accordion" });
+        const head = h("button", { class: "eliza-accordion-head", type:"button", "aria-expanded": id === openTool ? "true" : "false" },
+          h("span", {textContent:title}), h("span", {class:"eliza-chevron",textContent:"⌄"}));
+        const content = h("div", {class:"eliza-accordion-body",style:id === openTool ? "" : "display:none"},
+          desc ? h("div",{class:"muted",textContent:desc}) : null, ...body);
+        head.addEventListener("click",()=>{
+          openTool = openTool === id ? "" : id;
+          root.querySelectorAll(".eliza-accordion").forEach((a)=>{
+            const b=a.querySelector(".eliza-accordion-head"), c=a.querySelector(".eliza-accordion-body");
+            const yes=a===article && openTool===id;
+            if(b)b.setAttribute("aria-expanded",yes?"true":"false");
+            if(c)c.style.display=yes?"":"none";
+          });
+        });
+        article.append(head,content); return article;
+      };
 
       // 1) guardado automático
       const autoOn = h("input", { type: "checkbox", checked: !!E.auto.on });
@@ -2161,7 +2178,7 @@
         C.setupAuto(); paintAuto();
         if (E.auto.on && bridge.hasFolder()) { say("Guardado automático activado. Revisando estados…"); bridge.listStatuses(); }
       });
-      const tAuto = tool("💾 Guardado automático", "Copia los estados nuevos al archivo sin que toques nada.",
+      const tAuto = tool("auto", "💾 Guardado automático", "Copia los estados nuevos al archivo sin que toques nada.",
         h("label", { class: "chk" }, autoOn, h("span", null, "Guardar estados nuevos automáticamente")), autoMin, autoNote, h("div", { class: "eliza-actions" }, autoNow));
 
       // 2) estadísticas
@@ -2175,7 +2192,7 @@
           stat(S.archive.length, "guardados (" + aImg + " img · " + aVid + " vídeo)"), stat(C.fmt(S.archive.reduce((a, x) => a + x.size, 0)), "espacio usado"),
           stat(E.fav.filter((f) => S.archive.some((x) => x.name === f)).length, "favoritos"), stat(S.statuses.filter((x) => C.isToday(x.modified)).length, "estados de hoy"));
       };
-      const tStats = tool("📊 Estadísticas", "Un vistazo a tus estados y a tu archivo.", statsBox);
+      const tStats = tool("stats", "📊 Estadísticas", "Un vistazo a tus estados y a tu archivo.", statsBox);
 
       // 3) limpieza de archivo antiguo
       const daysSel = C.selectEl([["7", "más de 7 días"], ["15", "más de 15 días"], ["30", "más de 30 días"], ["60", "más de 60 días"], ["90", "más de 90 días"]], "30", () => paintClean());
@@ -2187,7 +2204,7 @@
         say("Borrando " + names.length + " archivos antiguos…"); names.forEach((n) => bridge.deleteArchive(n));
       });
       const paintClean = () => { const n = oldItems().length; cleanInfo.textContent = n ? n + " guardados coinciden (los favoritos ⭐ se conservan)." : "No hay guardados tan antiguos."; cleanBtn.style.display = n ? "" : "none"; cleanCtl.refresh(); };
-      const tClean = tool("🧹 Limpieza del archivo", "Borra copias viejas para liberar espacio. Los favoritos no se tocan.", daysSel, cleanInfo, h("div", { class: "eliza-actions" }, cleanBtn));
+      const tClean = tool("clean", "🧹 Limpieza del archivo", "Borra copias viejas para liberar espacio. Los favoritos no se tocan.", daysSel, cleanInfo, h("div", { class: "eliza-actions" }, cleanBtn));
 
       // 4) copia de ajustes
       const ta = h("textarea", { placeholder: "Aquí aparecen tus ajustes. Pega aquí unos ajustes para aplicarlos.", spellcheck: false });
@@ -2203,7 +2220,7 @@
         if (!obj || typeof obj !== "object") { cfgNote.textContent = "Ajustes no válidos."; return; }
         C.replaceEliza(obj); C.onSettings(); cfgNote.textContent = "Ajustes aplicados.";
       } });
-      const tCfg = tool("📦 Copia de ajustes", "Guarda o pasa tu personalización (nombre, foto, tonos, marca de agua, favoritos) a otro dispositivo.", ta, h("div", { class: "eliza-actions" }, showCfg, copyCfg, applyCfg), cfgNote);
+      const tCfg = tool("cfg", "📦 Copia de ajustes", "Guarda o pasa tu personalización (nombre, foto, tonos, marca de agua, favoritos) a otro dispositivo.", ta, h("div", { class: "eliza-actions" }, showCfg, copyCfg, applyCfg), cfgNote);
 
       // 5) diagnóstico del puente nativo
       const diagBox = h("div", { class: "eliza-diag" });
@@ -2214,12 +2231,12 @@
           ...NEED.map((n) => h("div", { class: has(n) ? "ok" : "bad", textContent: (has(n) ? "✔ " : "✘ ") + n })),
           h("div", { class: "muted", textContent: "Módulos cargados: " + C.registry().join(", ") }));
       };
-      const tDiag = tool("🩺 Diagnóstico del puente", "Comprueba que la app y la interfaz hablan el mismo idioma.", diagBox);
+      const tDiag = tool("diag", "🩺 Diagnóstico del puente", "Comprueba que la app y la interfaz hablan el mismo idioma.", diagBox);
 
       // 6) atajos y restablecer
       const reset = h("button", { class: "sec" });
       C.twoStep(reset, "Restablecer ElizaWA", "¿Seguro? Se borran tus ajustes", () => { C.replaceEliza({}); C.onSettings(); cfgNote.textContent = "Ajustes restablecidos."; });
-      const tMisc = tool("⚙️ Atajos", "Acciones rápidas de mantenimiento.",
+      const tMisc = tool("misc", "⚙️ Atajos", "Acciones rápidas de mantenimiento.",
         h("div", { class: "eliza-actions" },
           h("button", { class: "sec", textContent: "Releer estados", onclick: () => { say("Leyendo estados…"); bridge.listStatuses(); } }),
           h("button", { class: "sec", textContent: "Cambiar carpeta", onclick: () => bridge.pickFolder() }),
