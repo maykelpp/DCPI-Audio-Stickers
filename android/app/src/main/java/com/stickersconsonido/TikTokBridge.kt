@@ -444,6 +444,22 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
 
     // ------------------------------------------------------------------ copia en Descargas
 
+    @JavascriptInterface
+    fun savePhotos(reqId: String, selectedJson: String) {
+        val job = jobs[reqId] ?: return
+        pool.execute {
+            val selected = try { org.json.JSONArray(selectedJson) } catch (_: Exception) { org.json.JSONArray() }
+            val paths = mutableListOf<String>()
+            for (i in 0 until selected.length()) {
+                val kind = selected.optString(i)
+                if (!kind.matches(Regex("^photo_[0-9]{1,2}$"))) continue
+                val src = job.files[kind] ?: continue
+                exportToMediaLibrary(src, src.name, job.mimes[kind] ?: "image/jpeg", "photo")?.let { paths.add(it) }
+            }
+            emit(job, "photos_saved") { put("paths", org.json.JSONArray(paths)) }
+        }
+    }
+
     private fun exportJob(job: Job): List<String> {
         val out = mutableListOf<String>()
         for (kind in listOf("video", "audio")) {
