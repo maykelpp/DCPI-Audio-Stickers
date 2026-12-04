@@ -1568,6 +1568,9 @@
       const on = !!G.forms[active] && G.forms[active].id === "elizawa";
       panelEl.classList.toggle("elizawa-blue", on);
       for (const k of Object.keys(ELIZA_TONES)) panelEl.classList.toggle("tone-" + k, on && elizaState.tono === k);
+      panelEl.style.setProperty("--accent", elizaState.ui.accent);
+      panelEl.style.setProperty("--anime-accent", elizaState.ui.accent);
+      panelEl.style.setProperty("--glass-accent2", elizaState.ui.accent2);
     }
 
     function registerElizaBuiltins() {
@@ -2198,7 +2201,6 @@
         const miss = NEED.filter((n) => !has(n));
         diagBox.replaceChildren(h("div", { class: miss.length ? "bad" : "ok", textContent: miss.length ? "Faltan " + miss.length + " funciones nativas: actualiza la APK." : "✔ Puente nativo completo (" + NEED.length + " funciones)" }),
           ...NEED.map((n) => h("div", { class: has(n) ? "ok" : "bad", textContent: (has(n) ? "✔ " : "✘ ") + n })),
-          h("div", { class: window.DcpiServer && typeof window.DcpiServer.request === "function" ? "ok" : "bad", textContent: (window.DcpiServer && typeof window.DcpiServer.request === "function" ? "✔ " : "✘ ") + "DcpiServer (estado, mantenimiento y versiones)" }),
           h("div", { class: "muted", textContent: "Módulos cargados: " + C.registry().join(", ") }));
       };
       const tDiag = tool("🩺 Diagnóstico del puente", "Comprueba que la app y la interfaz hablan el mismo idioma.", diagBox);
@@ -2326,21 +2328,33 @@
       const A = WAAS.anime, cfg = elizaState.anime, tok = ++animeToken;
       const ov = root.querySelector(".overlay"), pn = root.querySelector(".panel");
       if (!ov || !pn || !animeLayers || !cfg) return;
-      const fondo = A && cfg.fondo !== "original" ? A.get(cfg.fondo) : null;
+      const uiCfg = elizaState.ui || {};
+      const tabId = G.forms[active] && G.forms[active].id;
+      const tabWall = tabId && uiCfg.tabs && uiCfg.tabs[tabId];
+      const customUrl = tabWall && tabWall.url ? tabWall.url : uiCfg.wallpaper;
+      const fondo = customUrl ? null : (A && cfg.fondo !== "original" ? A.get(cfg.fondo) : null);
+      const custom = !!customUrl;
       ov.style.setProperty("--anime-op", String(cfg.intensidad / 100));
       ov.style.setProperty("--anime-blur", cfg.blur + "px");
-      if (fondo) ov.classList.add("anime-fade");
-      ov.classList.toggle("anime-on", !!fondo); pn.classList.toggle("anime-on", !!fondo); pn.classList.toggle("anime-glass", !!fondo && cfg.cristal !== false);
-      if (!fondo) { animeLayers.forEach((l) => l.classList.remove("on")); animeCurrent = null; return; }
-      ov.style.setProperty("--anime-accent", fondo.acento); ov.style.setProperty("--anime-glow", hexRgba(fondo.acento, 0.4));
-      if (animeCurrent === fondo.id) return; // mismo fondo: solo cambió intensidad/cristal/desenfoque
-      const url = A.uri(fondo.id);
+      ov.style.setProperty("--glass-accent", uiCfg.accent || "#28a8ff");
+      ov.style.setProperty("--glass-accent2", uiCfg.accent2 || "#a855f7");
+      ov.classList.add("anime-fade");
+      ov.classList.toggle("anime-on", !!fondo || custom); pn.classList.toggle("anime-on", !!fondo || custom);
+      pn.classList.toggle("anime-glass", cfg.cristal !== false);
+      pn.classList.toggle("glass-clear", uiCfg.glass === "clear");
+      pn.classList.toggle("glass-crystal", uiCfg.glass === "crystal");
+      if (!fondo && !custom) { animeLayers.forEach((l) => l.classList.remove("on")); animeCurrent = null; return; }
+      const accent = fondo ? fondo.acento : (uiCfg.accent || "#28a8ff");
+      ov.style.setProperty("--anime-accent", accent); ov.style.setProperty("--anime-glow", hexRgba(accent, 0.4));
+      const key = custom ? "custom:" + customUrl : fondo.id;
+      if (animeCurrent === key) return;
+      const url = customUrl || A.uri(fondo.id);
       try { const im = new Image(); im.src = url; if (im.decode) await im.decode(); } catch (_) { /* si no decodifica, el navegador lo pintará igualmente */ }
       if (tok !== animeToken) return; // el usuario cambió otra vez mientras cargaba
       const next = animeLayers[1 - animeIdx], prev = animeLayers[animeIdx];
       next.style.backgroundImage = "linear-gradient(rgba(4,6,18,.26),rgba(4,6,18,.26)),url(\"" + url + "\")"; next.style.backgroundPosition = "center " + fondo.fy + "%";
       next.classList.add("on"); prev.classList.remove("on");
-      animeIdx = 1 - animeIdx; animeCurrent = fondo.id;
+      animeIdx = 1 - animeIdx; animeCurrent = key;
     }
 
     // ------------------------------------------------------------ app «⚙️ Ajustes»: Personalización Anime
