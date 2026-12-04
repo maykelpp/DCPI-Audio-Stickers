@@ -499,12 +499,14 @@
         const u = s.ui && typeof s.ui === "object" ? s.ui : {};
         const safeUrl = (v) => typeof v === "string" && /^https:\/\//i.test(v) && v.length < 2048 && v.indexOf("\\") < 0 && v.indexOf("\"") < 0 && v.indexOf(" ") < 0 ? v : "";
         const tabs = {};
-        if (u.tabs && typeof u.tabs === "object") Object.keys(u.tabs).slice(0, 12).forEach((k) => { const v = u.tabs[k]; if (v && typeof v === "object") tabs[k] = { url: safeUrl(v.url), kind: v.kind === "video" ? "video" : "image" }; });
+        if (u.tabs && typeof u.tabs === "object") Object.keys(u.tabs).slice(0, 12).forEach((k) => { const v = u.tabs[k]; if (v && typeof v === "object") tabs[k] = { url: safeUrl(v.url), kind: v.kind === "video" ? "video" : "image", fit: ["cover","contain","fill"].includes(v.fit) ? v.fit : "cover", pos: typeof v.pos === "string" && /^(\d{1,3})%\s+(\d{1,3})%$/.test(v.pos) ? v.pos : "50% 50%" }; });
         return { nav: ["top", "bottom", "menu"].includes(u.nav) ? u.nav : "top",
           glass: ["soft", "clear", "crystal"].includes(u.glass) ? u.glass : "soft",
           accent: /^#[0-9a-f]{6}$/i.test(u.accent || "") ? u.accent : "#28a8ff",
           accent2: /^#[0-9a-f]{6}$/i.test(u.accent2 || "") ? u.accent2 : "#a855f7",
           wallpaper: safeUrl(u.wallpaper), wallpaperKind: u.wallpaperKind === "video" ? "video" : "image",
+          wallpaperFit: ["cover","contain","fill"].includes(u.wallpaperFit) ? u.wallpaperFit : "cover",
+          wallpaperPos: typeof u.wallpaperPos === "string" && /^(\\d{1,3})%\\s+(\\d{1,3})%$/.test(u.wallpaperPos) ? u.wallpaperPos : "50% 50%",
           wallpaperSound: u.wallpaperSound === true, bannerUrl: safeUrl(u.bannerUrl), bannerKind: u.bannerKind === "video" ? "video" : "image", bannerSound: u.bannerSound === true, tabs };
       })(),
       wm: {
@@ -2435,6 +2437,8 @@
       const tabWall = tabId && uiCfg.tabs && uiCfg.tabs[tabId];
       const customUrl = tabWall && tabWall.url ? tabWall.url : uiCfg.wallpaper;
       const customKind = tabWall && tabWall.url ? tabWall.kind : uiCfg.wallpaperKind;
+      const wallFit = tabWall && tabWall.url ? tabWall.fit : uiCfg.wallpaperFit;
+      const wallPos = tabWall && tabWall.url ? tabWall.pos : uiCfg.wallpaperPos;
       const fondo = customUrl ? null : (A && cfg.fondo !== "original" ? A.get(cfg.fondo) : null);
       const custom = !!customUrl;
       ov.style.setProperty("--anime-op", String(cfg.intensidad / 100));
@@ -2453,7 +2457,7 @@
       if (animeCurrent === key) return;
       if (custom && customKind === "video") {
         animeLayers.forEach((l) => l.classList.remove("on"));
-        animeVideo.style.display = "block"; animeVideo.src = customUrl;
+        animeVideo.style.display = "block"; animeVideo.style.objectFit = wallFit || "cover"; animeVideo.style.objectPosition = wallPos || "50% 50%"; animeVideo.src = customUrl;
         animeVideo.muted = !uiCfg.wallpaperSound;
         animeVideo.play().catch(() => { animeVideo.muted = true; });
         animeCurrent = key; return;
@@ -2463,7 +2467,7 @@
       try { const im = new Image(); im.src = url; if (im.decode) await im.decode(); } catch (_) { /* si no decodifica, el navegador lo pintará igualmente */ }
       if (tok !== animeToken) return; // el usuario cambió otra vez mientras cargaba
       const next = animeLayers[1 - animeIdx], prev = animeLayers[animeIdx];
-      next.style.backgroundImage = "linear-gradient(rgba(4,6,18,.26),rgba(4,6,18,.26)),url(\"" + url + "\")"; next.style.backgroundPosition = "center " + (fondo ? fondo.fy : 50) + "%";
+      next.style.backgroundImage = "linear-gradient(rgba(4,6,18,.26),rgba(4,6,18,.26)),url(\"" + url + "\")"; next.style.backgroundSize = custom ? (wallFit === "fill" ? "100% 100%" : wallFit) : "cover"; next.style.backgroundPosition = custom ? (wallPos || "50% 50%") : ("center " + (fondo ? fondo.fy : 50) + "%");
       next.classList.add("on"); prev.classList.remove("on");
       animeIdx = 1 - animeIdx; animeCurrent = key;
     }
@@ -2512,23 +2516,27 @@
         const glass = C.selectEl([["soft","Glass suave"],["clear","Glass transparente"],["crystal","Glass cristalino"]], U.glass, (v) => { U.glass=v; C.saveEliza(); applyAnime(); });
         const url = h("input", {type:"text", value:U.wallpaper, placeholder:"URL HTTPS directa de imagen o MP4"});
         const kind = C.selectEl([["image","Imagen"],["video","Vídeo MP4/WebM"]], U.wallpaperKind, (v)=>{U.wallpaperKind=v;C.saveEliza();applyAnime();});
+        const fit = C.selectEl([["cover","Cubrir pantalla"],["contain","Mostrar completa"],["fill","Estirar"]], U.wallpaperFit || "cover", (v)=>{U.wallpaperFit=v;C.saveEliza();animeCurrent=null;applyAnime();});
+        const pos = C.selectEl([["50% 50%","Centro"],["50% 0%","Arriba"],["50% 100%","Abajo"],["0% 50%","Izquierda"],["100% 50%","Derecha"],["25% 25%","Arriba izquierda"],["75% 25%","Arriba derecha"],["25% 75%","Abajo izquierda"],["75% 75%","Abajo derecha"]], U.wallpaperPos || "50% 50%", (v)=>{U.wallpaperPos=v;C.saveEliza();animeCurrent=null;applyAnime();});
         const sound = h("input", {type:"checkbox",checked:U.wallpaperSound});
         sound.addEventListener("change",()=>{U.wallpaperSound=sound.checked;C.saveEliza();applyAnime();});
         const tabSelect = C.selectEl(G.forms.map(f=>[f.id,f.title]), G.forms[active].id, ()=>paintTab());
         const tabUrl = h("input",{type:"text",placeholder:"URL HTTPS propia para esta pestaña"});
         const tabKind = C.selectEl([["image","Imagen"],["video","Vídeo MP4/WebM"]],"image",()=>saveTab());
-        function paintTab(){const v=U.tabs[tabSelect.value]||{};tabUrl.value=v.url||"";tabKind.value=v.kind||"image";}
-        function saveTab(){U.tabs[tabSelect.value]={url:tabUrl.value.trim().startsWith("https://")?tabUrl.value.trim():"",kind:tabKind.value};C.saveEliza();applyAnime();}
+        const tabFit = C.selectEl([["cover","Cubrir"],["contain","Completa"],["fill","Estirar"]],"cover",()=>saveTab());
+        const tabPos = C.selectEl([["50% 50%","Centro"],["50% 0%","Arriba"],["50% 100%","Abajo"],["0% 50%","Izquierda"],["100% 50%","Derecha"]],"50% 50%",()=>saveTab());
+        function paintTab(){const v=U.tabs[tabSelect.value]||{};tabUrl.value=v.url||"";tabKind.value=v.kind||"image";tabFit.value=v.fit||"cover";tabPos.value=v.pos||"50% 50%";}
+        function saveTab(){U.tabs[tabSelect.value]={url:tabUrl.value.trim().startsWith("https://")?tabUrl.value.trim():"",kind:tabKind.value,fit:tabFit.value,pos:tabPos.value};C.saveEliza();animeCurrent=null;applyAnime();}
         tabUrl.addEventListener("change",saveTab); tabSelect.addEventListener("change",paintTab); paintTab();
         const accent = h("input", {type:"color", value:U.accent});
         const accent2 = h("input", {type:"color", value:U.accent2});
         url.addEventListener("change",()=>{U.wallpaper=url.value.trim().startsWith("https://")?url.value.trim():"";C.saveEliza();applyAnime();});
         accent.addEventListener("input",()=>{U.accent=accent.value;C.saveEliza();applyElizaTheme();applyAnime();});
         accent2.addEventListener("input",()=>{U.accent2=accent2.value;C.saveEliza();applyElizaTheme();applyAnime();});
-        return card("Interfaz y efectos Glass", field("Barra de navegación",nav), field("Estilo Glass",glass), field("Wallpaper global (URL HTTPS)",url), field("Tipo de wallpaper",kind),
+        return card("Interfaz y efectos Glass", field("Barra de navegación",nav), field("Estilo Glass",glass), field("Wallpaper global (URL HTTPS)",url), field("Tipo de wallpaper",kind), field("Encuadre global",fit), field("Posición global",pos),
           h("label",{class:"chk"},sound,h("span",null,"Intentar reproducir sonido del fondo (el navegador puede exigir interacción)")),
           field("Color principal",accent), field("Color secundario",accent2), h("hr"),
-          field("Personalizar fondo de pestaña",tabSelect),field("URL propia",tabUrl),field("Tipo de fondo",tabKind),
+          field("Personalizar fondo de pestaña",tabSelect),field("URL propia",tabUrl),field("Tipo de fondo",tabKind),field("Encuadre de pestaña",tabFit),field("Posición de pestaña",tabPos),
           h("div",{class:"muted",textContent:"Se necesita una URL HTTPS directa de imagen o MP4/WebM. Los enlaces compartidos de TikTok no son necesariamente reproducibles como archivo directo."}));
       }
       function renderAnime() { animeBox.replaceChildren(paintAnime()); }   // los deslizadores solo se redibujan cuando cambia el fondo o la categoría
