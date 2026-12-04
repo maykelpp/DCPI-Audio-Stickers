@@ -1392,6 +1392,10 @@
         return { el, set: (txt, cls) => { st.textContent = txt; el.className = "tt-file" + (cls ? " " + cls : ""); } };
       };
       const rowV = fileRow("Vídeo"), rowA = fileRow("Audio");
+      const photoGrid = h("div", { class: "tt-files" });
+      const selectedPhotos = new Set();
+      const photoFiles = new Map();
+      const savePhotosBtn = h("button", { class: "act", textContent: "Guardar fotos seleccionadas", disabled: true });
       const barIn = h("div");
       const status = h("div", { class: "status" });
       const setStatus = (txt, frac, isErr) => {
@@ -1503,6 +1507,21 @@
                 break;
               case "warn": rowA.set(ev.msg, "bad"); log("warn", "tiktok:aviso", { msg: ev.msg }); break;
               case "saved": afterEvent(ev); break;
+              case "photo": {
+                const kind = ev.kind;
+                pull(req, kind, ev.name, ev.mime || "image/jpeg", ev.size).then((file) => {
+                  if (s.req !== req) return;
+                  photoFiles.set(kind, file);
+                  const url = URL.createObjectURL(file);
+                  const check = h("input", { type: "checkbox", checked: true });
+                  selectedPhotos.add(kind);
+                  check.addEventListener("change", () => { if (check.checked) selectedPhotos.add(kind); else selectedPhotos.delete(kind); savePhotosBtn.disabled = selectedPhotos.size === 0; });
+                  photoGrid.append(h("label", { class: "chk" }, check, h("img", { src: url, alt: "Foto " + (ev.index + 1), style: "width:76px;height:76px;object-fit:cover;border-radius:8px" }), h("span", null, "Foto " + (ev.index + 1))));
+                  savePhotosBtn.disabled = selectedPhotos.size === 0;
+                }).catch((e) => log("warn", "tiktok:foto", e));
+                break;
+              }
+              case "photos_saved": setStatus(ev.paths && ev.paths.length ? "Fotos guardadas en " + ev.paths.join(" · ") : "No se pudieron guardar las fotos.", null, !(ev.paths && ev.paths.length)); break;
               case "ready": finish(resolve, ev); break;
               case "error": finish(reject, new Error(ev.msg || "Error desconocido.")); break;
               case "cancelled": finish(reject, new Error("Cancelado.")); break;
