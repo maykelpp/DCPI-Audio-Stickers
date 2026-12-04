@@ -154,6 +154,52 @@
   .tt-file.ok { border-color: rgba(57,255,20,.35); } .tt-file.ok span:last-child { color: var(--ok); }
   .tt-file.bad span:last-child { color: var(--warn); }
 
+
+  /* DCPI Glass v2: profundidad real, capas y superficies translúcidas */
+  .panel.anime-glass {
+    background: linear-gradient(145deg,rgba(13,22,28,.78),rgba(4,9,13,.88)) !important;
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(255,255,255,.035),
+      0 22px 70px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.035);
+    backdrop-filter: blur(26px) saturate(155%);
+    -webkit-backdrop-filter: blur(26px) saturate(155%);
+  }
+  .panel.anime-glass.glass-clear {
+    background:linear-gradient(135deg,rgba(10,18,26,.56),rgba(3,7,12,.70)) !important;
+    backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
+  }
+  .panel.anime-glass.glass-crystal {
+    background:linear-gradient(135deg,rgba(235,248,255,.17),rgba(15,27,39,.67) 42%,rgba(3,8,14,.80)) !important;
+    border-color:rgba(235,248,255,.28);
+    backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);
+  }
+  .panel.anime-on section,.panel.anime-on .eliza-tool,.panel.anime-on .eliza-card,
+  .panel.anime-on .summary,.panel.anime-on .tt-file {
+    background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035)) !important;
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 28px rgba(0,0,0,.18);
+    backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  }
+  .panel.anime-on input[type=text],.panel.anime-on input[type=number],.panel.anime-on select,
+  .panel.anime-on .logbox {
+    background:rgba(2,7,12,.48);border-color:rgba(255,255,255,.20);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.22);
+  }
+  .panel.anime-on .tabs {background:rgba(4,10,16,.52);border-bottom-color:rgba(255,255,255,.14);
+    backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);}
+  .tabs button.waas-tab {display:flex;align-items:center;justify-content:center;gap:7px;position:relative;
+    background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.025));
+    border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 5px 16px rgba(0,0,0,.16);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
+  .tabs button.waas-tab .waas-tab-arrow {font-size:15px;opacity:.65;transition:transform .2s,opacity .2s;}
+  .tabs button.waas-tab.on {background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 65%,#fff));
+    border-color:rgba(255,255,255,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 7px 22px var(--glow);}
+  .tabs button.waas-tab.on .waas-tab-arrow {transform:rotate(180deg);opacity:1;}
+  .tabs button.waas-tab:not(.on) {color:var(--fg);}
+  .tabs button.waas-tab:active {transform:translateY(1px) scale(.985);}
+  .anime-layer {background-size:cover;background-repeat:no-repeat;background-position:center center;}
+  .anime-video {position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;opacity:var(--anime-op,1);filter:blur(var(--anime-blur,0px));}
+
   /* ============ Teléfonos y pantallas pequeñas ============ */
   @media (max-width: 640px) {
     .overlay { align-items: stretch; }
@@ -2503,7 +2549,7 @@
     }
     const TAB_KEY = "waas-pestana";
     let active = Math.max(0, G.forms.findIndex((f) => f.id === store.get(TAB_KEY, "video")));
-    const tabBtns = G.forms.map((f, i) => h("button", { textContent: f.title, onclick: () => { selectTab(i); navMenu.style.display = "none"; } }));
+    const tabBtns = G.forms.map((f, i) => h("button", { class: "waas-tab", type: "button", title: f.title, "aria-label": "Abrir " + f.title, onclick: () => { selectTab(i); navMenu.style.display = "none"; } }, h("span", { class: "waas-tab-label", textContent: f.title }), h("span", { class: "waas-tab-arrow", "aria-hidden": "true", textContent: "⌄" })));
     const navMenuBtns = G.forms.map((f, i) => h("button", { class: "sec", textContent: f.title, onclick: () => { selectTab(i); navMenu.style.display = "none"; } }));
     const navMenu = h("div", { class: "tab-menu-panel", style: "display:none" }, ...navMenuBtns);
     const navToggle = h("button", { class: "tab-menu-toggle", type: "button", textContent: "⋯", title: "Abrir pestañas", onclick: () => { navMenu.style.display = navMenu.style.display === "none" ? "grid" : "none"; } });
