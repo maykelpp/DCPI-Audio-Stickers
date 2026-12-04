@@ -32,14 +32,13 @@ class MainActivity : Activity() {
         private const val POLL_MAX_MS = 30_000L
 
         // Orden de inyección (assets/)
-        private val SCRIPTS = listOf("shim.js", "logger.js", "dcpi.js", "anime.js", "convert.js", "wa.js", "ui.js", "main.js")
+        private val SCRIPTS = listOf("shim.js", "logger.js", "anime.js", "convert.js", "wa.js", "ui.js", "main.js")
         private val INTERNAL_HOSTS = listOf("whatsapp.com", "whatsapp.net")
     }
 
     private lateinit var web: WebView
     private lateinit var tiktok: TikTokBridge
     private lateinit var elizaWA: ElizaWABridge
-    private lateinit var dcpi: DcpiServerBridge
     private val handler = Handler(Looper.getMainLooper())
     private var pollGen = 0
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -127,9 +126,6 @@ class MainActivity : Activity() {
         web.addJavascriptInterface(tiktok, TikTokBridge.NAME)
         elizaWA = ElizaWABridge(this, web)
         web.addJavascriptInterface(elizaWA, ElizaWABridge.NAME)
-        // DCPI SERVER: estado, mantenimiento y versiones (solo endpoints públicos; la lógica está en assets/dcpi.js).
-        dcpi = DcpiServerBridge(this, web)
-        web.addJavascriptInterface(dcpi, DcpiServerBridge.NAME)
 
         web.loadUrl(START_URL)
     }
@@ -214,7 +210,6 @@ class MainActivity : Activity() {
         handler.removeCallbacksAndMessages(null)
         tiktok.shutdown()
         elizaWA.shutdown()
-        dcpi.shutdown()
         fileCallback?.onReceiveValue(null)
         fileCallback = null
         web.destroy()
