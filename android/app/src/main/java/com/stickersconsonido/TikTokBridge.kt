@@ -236,6 +236,8 @@ class TikTokBridge(private val activity: Activity, private val web: WebView) {
         }
 
         if (audioUrls.isNotEmpty()) {
+            val trackTitle = music?.optString("title").orEmpty().trim()
+            if (trackTitle.isNotBlank()) job.base = sanitize(trackTitle + "_" + id)
             emit(job, "status") { put("msg", "Descargando el audio…") }
             val a = try { download(job, audioUrls, "audio", progress = true, wantAudio = true) } catch (e: Cancelled) { throw e } catch (e: Exception) { null }
             if (a != null) {
