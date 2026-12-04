@@ -1395,7 +1395,7 @@
       const photoGrid = h("div", { class: "tt-files" });
       const selectedPhotos = new Set();
       const photoFiles = new Map();
-      const savePhotosBtn = h("button", { class: "act", textContent: "Guardar fotos seleccionadas", disabled: true });
+      const savePhotosBtn = h("button", { class: "act", textContent: "Guardar fotos seleccionadas", disabled: true });\n      const sendPhotoBtn = h("button", { class: "sec", textContent: "Abrir foto seleccionada en el editor", disabled: true });
       const barIn = h("div");
       const status = h("div", { class: "status" });
       const setStatus = (txt, frac, isErr) => {
@@ -1416,7 +1416,7 @@
         try { vid.load(); } catch (e) { /* nada */ }
         vid.style.display = "none";
         cover.removeAttribute("src"); cover.style.display = "none";
-        photoGrid.replaceChildren(); selectedPhotos.clear(); photoFiles.clear(); savePhotosBtn.disabled = true;
+        photoGrid.replaceChildren(); selectedPhotos.clear(); photoFiles.clear(); savePhotosBtn.disabled = true; sendPhotoBtn.disabled = true;
         if (s.vidUrl) URL.revokeObjectURL(s.vidUrl);
         if (s.coverUrl) URL.revokeObjectURL(s.coverUrl);
         Object.assign(s, { meta: {}, video: null, audio: null, ready: false, coverUrl: null, vidUrl: null });
@@ -1516,7 +1516,7 @@
                   const url = URL.createObjectURL(file);
                   const check = h("input", { type: "checkbox", checked: true });
                   selectedPhotos.add(kind);
-                  check.addEventListener("change", () => { if (check.checked) selectedPhotos.add(kind); else selectedPhotos.delete(kind); savePhotosBtn.disabled = selectedPhotos.size === 0; });
+                  check.addEventListener("change", () => { if (check.checked) selectedPhotos.add(kind); else selectedPhotos.delete(kind); savePhotosBtn.disabled = selectedPhotos.size === 0; sendPhotoBtn.disabled = selectedPhotos.size === 0; });
                   photoGrid.append(h("label", { class: "chk" }, check, h("img", { src: url, alt: "Foto " + (ev.index + 1), style: "width:76px;height:76px;object-fit:cover;border-radius:8px" }), h("span", null, "Foto " + (ev.index + 1))));
                   savePhotosBtn.disabled = selectedPhotos.size === 0;
                 }).catch((e) => log("warn", "tiktok:foto", e));
@@ -1566,7 +1566,7 @@
                 (f) => setStatus("Preparando el audio…", 0.9 + 0.1 * f));
               rowA.set("✓ " + s.audio.name + " · " + fmtB(s.audio.size), "ok");
             }
-            s.ready = !!(s.video || s.audio);
+            s.ready = !!(s.video || s.audio || photoFiles.size);
             const saved = done && done.saved && done.saved.length ? done.saved : null;
             setStatus(saved ? "Listo. Copia guardada en " + saved.join(" · ") : "Listo. Vídeo y audio guardados dentro de la app.", 1);
             log("info", "tiktok:listo", { video: s.video && s.video.size, audio: s.audio && s.audio.size, copia: !!saved });
@@ -1610,6 +1610,16 @@
       cancelBtn.addEventListener("click", () => { if (G.abort) G.abort.abort(); });
       sendBtn.addEventListener("click", () => sendVideo().catch((e) => log("error", "tiktok:enviar-error", e)));
       sendMixBtn.addEventListener("click", () => sendMix().catch((e) => log("error", "tiktok:mezcla-error", e)));
+      sendPhotoBtn.addEventListener("click", async () => {
+        if (G.busy || !selectedPhotos.size) return;
+        const kind = Array.from(selectedPhotos).sort()[0];
+        const file = photoFiles.get(kind);
+        const idx = G.forms.findIndex((f) => f.id === "imagen");
+        if (!file || idx < 0) return;
+        setStatus("Abriendo " + file.name + " en el editor de imagen…", null);
+        selectTab(idx);
+        await G.forms[idx].loadFile(file);
+      });
       savePhotosBtn.addEventListener("click", () => {
         if (!s.req || !selectedPhotos.size) return;
         setStatus("Guardando fotos seleccionadas en Galería…", null);
