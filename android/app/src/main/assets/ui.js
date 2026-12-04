@@ -2440,13 +2440,25 @@
         const nav = C.selectEl([["top","Pestañas arriba"],["bottom","Pestañas abajo"],["menu","Panel de tres puntos"]], U.nav, (v) => { U.nav=v; C.saveEliza(); applyNavLayout(); });
         const glass = C.selectEl([["soft","Glass suave"],["clear","Glass transparente"],["crystal","Glass cristalino"]], U.glass, (v) => { U.glass=v; C.saveEliza(); applyAnime(); });
         const url = h("input", {type:"text", value:U.wallpaper, placeholder:"URL HTTPS directa de imagen o MP4"});
+        const kind = C.selectEl([["image","Imagen"],["video","Vídeo MP4/WebM"]], U.wallpaperKind, (v)=>{U.wallpaperKind=v;C.saveEliza();applyAnime();});
+        const sound = h("input", {type:"checkbox",checked:U.wallpaperSound});
+        sound.addEventListener("change",()=>{U.wallpaperSound=sound.checked;C.saveEliza();applyAnime();});
+        const tabSelect = C.selectEl(G.forms.map(f=>[f.id,f.title]), G.forms[active].id, ()=>paintTab());
+        const tabUrl = h("input",{type:"text",placeholder:"URL HTTPS propia para esta pestaña"});
+        const tabKind = C.selectEl([["image","Imagen"],["video","Vídeo MP4/WebM"]],"image",()=>saveTab());
+        function paintTab(){const v=U.tabs[tabSelect.value]||{};tabUrl.value=v.url||"";tabKind.value=v.kind||"image";}
+        function saveTab(){U.tabs[tabSelect.value]={url:tabUrl.value.trim().startsWith("https://")?tabUrl.value.trim():"",kind:tabKind.value};C.saveEliza();applyAnime();}
+        tabUrl.addEventListener("change",saveTab); tabSelect.addEventListener("change",paintTab); paintTab();
         const accent = h("input", {type:"color", value:U.accent});
         const accent2 = h("input", {type:"color", value:U.accent2});
         url.addEventListener("change",()=>{U.wallpaper=url.value.trim().startsWith("https://")?url.value.trim():"";C.saveEliza();applyAnime();});
         accent.addEventListener("input",()=>{U.accent=accent.value;C.saveEliza();applyElizaTheme();applyAnime();});
         accent2.addEventListener("input",()=>{U.accent2=accent2.value;C.saveEliza();applyElizaTheme();applyAnime();});
-        return card("Interfaz y efectos Glass", field("Barra de navegación",nav), field("Estilo Glass",glass), field("Wallpaper global (URL HTTPS)",url), field("Color principal",accent), field("Color secundario",accent2),
-          h("div",{class:"muted",textContent:"Se admite URL directa de imagen o vídeo. Un enlace compartido de TikTok no garantiza reproducción directa; la importación local y los fondos por pestaña quedan para la siguiente etapa."}));
+        return card("Interfaz y efectos Glass", field("Barra de navegación",nav), field("Estilo Glass",glass), field("Wallpaper global (URL HTTPS)",url), field("Tipo de wallpaper",kind),
+          h("label",{class:"chk"},sound,h("span",null,"Intentar reproducir sonido del fondo (el navegador puede exigir interacción)")),
+          field("Color principal",accent), field("Color secundario",accent2), h("hr"),
+          field("Personalizar fondo de pestaña",tabSelect),field("URL propia",tabUrl),field("Tipo de fondo",tabKind),
+          h("div",{class:"muted",textContent:"Se necesita una URL HTTPS directa de imagen o MP4/WebM. Los enlaces compartidos de TikTok no son necesariamente reproducibles como archivo directo."}));
       }
       function renderAnime() { animeBox.replaceChildren(paintAnime()); }   // los deslizadores solo se redibujan cuando cambia el fondo o la categoría
       function render() { renderAnime(); uiBox.replaceChildren(paintUi()); }
